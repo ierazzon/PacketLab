@@ -1,1 +1,258 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PacketLab — מעבדת רשתות ואבטחת מידע</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1120;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
 
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0284c7;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: var(--accent);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    button, select {
+      font: inherit;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 780px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.1rem;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .rule-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .log {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      min-height: 110px;
+      font-size: 0.92rem;
+    }
+
+    .ok { color: var(--ok); font-weight: 600; }
+    .err { color: var(--err); font-weight: 600; }
+    .warn { color: var(--warn); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>PacketLab</h1>
+      <p>סימולטור תקשורת רשת וחומת אש (Firewall) לתרגול עצמי</p>
+    </div>
+    <div>
+      <button id="themeBtn" type="button">מצב בהיר / כהה</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>משימה: הגדרת כללי חומת אש</h2>
+      <p>
+        שרת הרשת הפנימי מאזין לפורט <strong>443 (HTTPS)</strong>. עליך לחסום גישה חיצונית לפורט <strong>23 (Telnet)</strong> ולאפשר גישה לפורט <strong>443</strong>.
+      </p>
+
+      <div class="rule-row">
+        <span class="mono">TCP Port 443 (HTTPS)</span>
+        <select id="rule443">
+          <option value="ALLOW">ALLOW (אפשר)</option>
+          <option value="DENY">DENY (חסום)</option>
+        </select>
+      </div>
+
+      <div class="rule-row">
+        <span class="mono">TCP Port 23 (Telnet)</span>
+        <select id="rule23">
+          <option value="ALLOW">ALLOW (אפשר)</option>
+          <option value="DENY">DENY (חסום)</option>
+        </select>
+      </div>
+
+      <div class="controls">
+        <button class="primary" id="test443" type="button">שלח חבילת בדיקה (Port 443)</button>
+        <button id="test23" type="button">שלח חבילת בדיקה (Port 23)</button>
+        <button id="resetBtn" type="button">איפוס</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>יומן תעבורה ובדיקת משימה</h2>
+      <p>מצב משימה: <span id="missionStatus" class="warn">טרם הושלמה</span></p>
+      <div class="log" id="logBox">
+        <div>ממתין לשליחת חבילת בדיקה...</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const htmlEl = document.documentElement;
+    const themeBtn = document.getElementById("themeBtn");
+    const rule443 = document.getElementById("rule443");
+    const rule23 = document.getElementById("rule23");
+    const logBox = document.getElementById("logBox");
+    const missionStatus = document.getElementById("missionStatus");
+
+    let checked443Ok = false;
+    let checked23Blocked = false;
+
+    themeBtn.addEventListener("click", () => {
+      const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      htmlEl.setAttribute("data-theme", next);
+    });
+
+    function updateMission() {
+      if (checked443Ok && checked23Blocked) {
+        missionStatus.textContent = "הושלמה בהצלחה! חומת האש מוגדרת כנדרש.";
+        missionStatus.className = "ok";
+      }
+    }
+
+    function sendPacket(port, selectEl) {
+      const action = selectEl.value;
+      const line = document.createElement("div");
+
+      if (port === 443 && action === "ALLOW") {
+        checked443Ok = true;
+        line.innerHTML = `<span class="ok">[PASS]</span> חבילת HTTPS לפורט 443 עברה בהצלחה.`;
+      } else if (port === 443 && action === "DENY") {
+        line.innerHTML = `<span class="err">[BLOCKED]</span> חבילת HTTPS לפורט 443 נחסמה — בדוק אם פורט 443 אמור להיות פתוח.`;
+      } else if (port === 23 && action === "DENY") {
+        checked23Blocked = true;
+        line.innerHTML = `<span class="ok">[DROP]</span> חבילת Telnet לא מוצפנת לפורט 23 נחסמה כראוי.`;
+      } else {
+        line.innerHTML = `<span class="err">[EXPOSED]</span> אזהרה: פורט 23 (Telnet) פתוח! יש לשנות ל-DENY.`;
+      }
+
+      if (logBox.textContent.includes("ממתין לשליחת")) {
+        logBox.innerHTML = "";
+      }
+      logBox.prepend(line);
+      updateMission();
+    }
+
+    document.getElementById("test443").addEventListener("click", () => sendPacket(443, rule443));
+    document.getElementById("test23").addEventListener("click", () => sendPacket(23, rule23));
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      rule443.value = "ALLOW";
+      rule23.value = "ALLOW";
+      checked443Ok = false;
+      checked23Blocked = false;
+      missionStatus.textContent = "טרם הושלמה";
+      missionStatus.className = "warn";
+      logBox.innerHTML = "<div>הסימולציה אופסה. מוכן לבדיקה.</div>";
+    });
+  </script>
+</body>
+</html>
