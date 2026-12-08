@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PacketLab // CYBER FIREWALL SIMULATOR</title>
+  <title>PacketLab // 10-Stage Real-World Firewall</title>
   <style>
     :root {
       --bg: #030712;
       --grid-line: rgba(56, 189, 248, 0.06);
-      --surface: rgba(11, 19, 36, 0.92);
-      --surface-2: rgba(17, 29, 54, 0.9);
+      --surface: rgba(11, 19, 36, 0.94);
+      --surface-2: rgba(17, 29, 54, 0.92);
       --text: #f1f5f9;
       --muted: #94a3b8;
       --border: rgba(56, 189, 248, 0.28);
@@ -25,7 +25,7 @@
     [data-theme="light"] {
       --bg: #e8eff7;
       --grid-line: rgba(2, 132, 199, 0.08);
-      --surface: rgba(255, 255, 255, 0.95);
+      --surface: rgba(255, 255, 255, 0.96);
       --surface-2: #f1f5f9;
       --text: #0f172a;
       --muted: #475569;
@@ -91,7 +91,6 @@
     .brand h1 {
       margin: 0;
       font-size: 1.25rem;
-      letter-spacing: 0.5px;
       color: var(--accent);
       text-shadow: 0 0 14px var(--accent-glow);
     }
@@ -104,7 +103,7 @@
 
     button, select {
       font: inherit;
-      padding: 8px 15px;
+      padding: 8px 14px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -144,53 +143,61 @@
     }
 
     .wrap {
-      max-width: 1000px;
-      margin: 22px auto;
+      max-width: 1040px;
+      margin: 20px auto;
       padding: 0 16px 40px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
-    /* Company Mission Selector */
-    .levels-bar {
+    .stages-strip {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
     }
 
-    @media (max-width: 700px) {
-      .levels-bar { grid-template-columns: 1fr; }
+    @media (max-width: 780px) {
+      .stages-strip { grid-template-columns: repeat(2, 1fr); }
     }
 
-    .lvl-tab {
+    .stage-btn {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 16px;
+      border-radius: 10px;
+      padding: 8px 10px;
       text-align: right;
+      font-size: 0.8rem;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: relative;
-      overflow: hidden;
+      flex-direction: column;
+      gap: 2px;
     }
 
-    .lvl-tab.active {
+    .stage-btn.active {
       border-color: var(--accent);
-      box-shadow: 0 0 18px var(--accent-glow);
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), var(--surface));
+      box-shadow: 0 0 14px var(--accent-glow);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), var(--surface));
     }
 
-    .lvl-tab.completed::after {
-      content: "SECURED";
-      position: absolute;
-      top: 4px;
-      left: 8px;
-      font-size: 0.62rem;
+    .stage-btn.done {
+      border-color: var(--ok);
+    }
+
+    .stage-btn .st-num {
       font-family: ui-monospace, monospace;
+      font-size: 0.7rem;
+      color: var(--accent);
+    }
+
+    .stage-btn.done .st-num {
       color: var(--ok);
-      letter-spacing: 1px;
+    }
+
+    .stage-btn .st-name {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .card {
@@ -214,12 +221,11 @@
     .card h2 {
       margin: 0;
       font-size: 1.18rem;
-      color: var(--text);
     }
 
     .sys-tag {
       font-family: ui-monospace, monospace;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       padding: 3px 10px;
       border-radius: 999px;
       border: 1px solid var(--accent);
@@ -229,7 +235,7 @@
     }
 
     .sub {
-      margin: 0 0 18px;
+      margin: 0 0 16px;
       color: var(--muted);
       font-size: 0.93rem;
     }
@@ -245,7 +251,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding: 12px 16px;
+      padding: 11px 15px;
       border-radius: 11px;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -254,7 +260,7 @@
 
     .rule-title {
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
     }
 
     .mono {
@@ -264,7 +270,7 @@
     }
 
     .rule-desc {
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: var(--muted);
       margin-top: 2px;
     }
@@ -278,7 +284,6 @@
       flex-wrap: wrap;
     }
 
-    /* Cyber HUD */
     .hud-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -324,7 +329,6 @@
       transition: width 0.25s ease, background 0.25s ease;
     }
 
-    /* Cyber Arena */
     .lane {
       position: relative;
       height: 210px;
@@ -357,7 +361,6 @@
       75% { transform: translateX(6px); }
     }
 
-    /* Data Conduit */
     .conduit {
       position: absolute;
       top: 50%;
@@ -404,7 +407,6 @@
       margin-bottom: 4px;
     }
 
-    /* Laser Firewall Barrier */
     .fw-wall {
       position: absolute;
       left: 162px;
@@ -434,7 +436,6 @@
       z-index: 4;
     }
 
-    /* Cyber Data Packet */
     .pkt {
       position: absolute;
       top: 50%;
@@ -461,7 +462,6 @@
       margin-bottom: 2px;
     }
 
-    /* Impact Burst */
     .burst {
       position: absolute;
       left: 145px;
@@ -524,35 +524,20 @@
     <div class="brand">
       <div class="shield-emblem">🛡️</div>
       <div>
-        <h1>PacketLab // CYBER FIREWALL</h1>
-        <p>מערכת הגנת רשתות — הגדרת חוקים, יירוט תעבורה עוינת והתקדמות בין חברות</p>
+        <h1>PacketLab // 10-STAGE FIREWALL</h1>
+        <p>מערכות מוכרות מהעולם האמיתי — Discord, Steam, Spotify, YouTube, Netflix, PayPal ועוד</p>
       </div>
     </div>
     <button id="themeBtn" type="button">מצב תצוגה</button>
   </header>
 
   <main class="wrap">
-    <!-- Company Missions -->
-    <div class="levels-bar">
-      <button class="lvl-tab active" id="tab1" type="button">
-        <span><strong>שלב 1:</strong> קפה פדואל</span>
-        <span class="warn">יעד: 60 נק'</span>
-      </button>
-      <button class="lvl-tab" id="tab2" type="button">
-        <span><strong>שלב 2:</strong> סטודיו אי שם</span>
-        <span class="warn">יעד: 120 נק'</span>
-      </button>
-      <button class="lvl-tab" id="tab3" type="button">
-        <span><strong>שלב 3:</strong> שרתי יעדים</span>
-        <span class="warn">יעד: 180 נק'</span>
-      </button>
-    </div>
+    <div class="stages-strip" id="stagesStrip"></div>
 
-    <!-- Step 1: Firewall Configuration -->
     <section class="card" id="setupCard">
       <div class="card-top">
-        <h2 id="companyTitle">שלב 1 — קפה פדואל (קצב רגוע)</h2>
-        <span class="sys-tag" id="policyTag">FIREWALL POLICY // LEVEL 1</span>
+        <h2 id="companyTitle">שלב 1 — Discord</h2>
+        <span class="sys-tag" id="policyTag">TIER 1 // DISCORD</span>
       </div>
       <p class="sub" id="companyDesc"></p>
 
@@ -564,11 +549,10 @@
       </div>
     </section>
 
-    <!-- Step 2: Live Cyber Defense -->
     <section class="card hidden" id="simCard">
       <div class="card-top">
-        <h2 id="simCompanyTitle">תעבורה נכנסת — קפה פדואל</h2>
-        <span class="sys-tag">INBOUND MONITOR // ACTIVE</span>
+        <h2 id="simCompanyTitle">תעבורה נכנסת</h2>
+        <span class="sys-tag" id="simTierTag">INBOUND MONITOR</span>
       </div>
 
       <div class="hud-grid">
@@ -592,8 +576,8 @@
         <div class="conduit"></div>
         <div class="endpoint server-box">
           <div class="endpoint-icon">🖥️</div>
-          <div>שרת החברה</div>
-          <div class="mono" id="serverIpTxt" style="font-size:0.72rem; color:var(--accent);">10.0.1.10</div>
+          <div>שרת המערכת</div>
+          <div class="mono" id="serverIpTxt" style="font-size:0.72rem; color:var(--accent);">10.1.0.10</div>
         </div>
 
         <div class="fw-tag">FIREWALL</div>
@@ -622,90 +606,222 @@
   </main>
 
   <script>
+    const ALL_RULES = {
+      "443": { port: "443", title: "גלישה ושידור מאובטח — HTTPS :443", desc: "תקשורת מוצפנת (TLS/SSL) לאתרים, סטרימינג ותשלומים" },
+      "53": { port: "53", title: "תרגום כתובות דומיין — DNS :53", desc: "פתרון שמות שרתים ודומיינים ברשת" },
+      "22": { port: "22", title: "ניהול שרת מאובטח — SSH :22", desc: "ערוץ ניהול מוצפן למהנדסי המערכת" },
+      "80": { port: "80", title: "גלישה לא מוצפנת — HTTP :80", desc: "תעבורה פתוחה ללא הצפנה — חשיפה ליירוט" },
+      "23": { port: "23", title: "שליטה מרחוק ישנה — Telnet :23", desc: "פרוטוקול מיושן ששולח מידע וסיסמאות ללא הצפנה" },
+      "21": { port: "21", title: "העברת קבצים ישנה — FTP :21", desc: "העברת קבצים לא מוצפנת — מסוכן להשאיר פתוח" },
+      "445": { port: "445", title: "שיתוף קבצים ברשת — SMB :445", desc: "שיתוף תיקיות — יעד מרכזי לנוזקות אם חשוף לאינטרנט" },
+      "3389": { port: "3389", title: "שולחן עבודה מרוחק — RDP :3389", desc: "חיבור גרפי מרחוק — יעד נפוץ למתקפות כופרה וכוח גס" },
+      "161": { port: "161", title: "ניטור ציוד רשת — SNMP :161", desc: "חשיפת מידע על נתבים והתקנים אם אינו מוגבל כראוי" },
+      "1433": { port: "1433", title: "שרת בסיס נתונים — MSSQL :1433", desc: "פנייה ישירה למסד הנתונים — אסור לחשוף לרשת החיצונית" }
+    };
+
+    function buildRules(allowedPorts, deniedPorts) {
+      const list = [];
+      allowedPorts.forEach((p) => {
+        list.push({ ...ALL_RULES[p], allow: true, defaultVal: "DENY" });
+      });
+      deniedPorts.forEach((p) => {
+        list.push({ ...ALL_RULES[p], allow: false, defaultVal: "ALLOW" });
+      });
+      return list;
+    }
+
     const LEVELS = {
       1: {
-        name: "שלב 1 — קפה פדואל (קצב רגוע)",
-        shortName: "קפה פדואל",
-        ip: "10.0.1.10",
-        desc: "בית קפה עם מערכת הזמנות אונליין. אשר גלישה מאובטחת (HTTPS 443) ושאילתות DNS (53), וחסום Telnet (23) ו-FTP (21).",
+        name: "שלב 1 — Discord",
+        shortName: "Discord",
+        tierTag: "TIER 1 // DISCORD",
+        ip: "10.1.0.10",
+        desc: "שרתי קהילה, הודעות וחדרי קול של Discord. אשר HTTPS (443) ו-DNS (53), וחסום Telnet (23) ו-FTP (21).",
         goal: 60,
-        baseSpeed: 1.4,
-        stepMs: 20,
-        rules: [
-          { port: "443", title: "גלישה מאובטחת — HTTPS :443", desc: "הזמנות לקוחות מוצפנות", defaultVal: "DENY", allow: true },
-          { port: "53", title: "תרגום שמות — DNS :53", desc: "נדרש לפעולה תקינה של הרשת", defaultVal: "DENY", allow: true },
-          { port: "23", title: "ניהול מרוחק ישן — Telnet :23", desc: "פרוטוקול לא מוצפן — סיכון פריצה", defaultVal: "ALLOW", allow: false },
-          { port: "21", title: "העברת קבצים — FTP :21", desc: "העברה ללא הצפנה", defaultVal: "ALLOW", allow: false }
-        ],
+        baseSpeed: 1.2,
+        rules: buildRules(["443", "53"], ["23", "21"]),
         traffic: [
-          { port: "443", label: "HTTPS :443", note: "הזמנת לקוח מוצפנת" },
+          { port: "443", label: "HTTPS :443", note: "הודעת צ'אט מוצפנת ב-Discord" },
           { port: "23", label: "Telnet :23", note: "ניסיון התחברות Telnet לא מוצפן" },
-          { port: "53", label: "DNS :53", note: "שאילתת DNS חיצונית" },
-          { port: "21", label: "FTP :21", note: "בקשת העברת קבצים ב-FTP" },
-          { port: "443", label: "HTTPS :443", note: "תשלום מאובטח באתר" },
-          { port: "23", label: "Telnet :23", note: "סריקת פורט 23" }
+          { port: "53", label: "DNS :53", note: "שאילתת DNS לשרת הקול" },
+          { port: "21", label: "FTP :21", note: "ניסיון העברת קבצים ישנה ב-FTP" }
         ]
       },
       2: {
-        name: "שלב 2 — סטודיו אי שם (קצב בינוני+)",
-        shortName: "סטודיו אי שם",
-        ip: "10.0.2.20",
-        desc: "סטודיו יצירה ומדיה. אשר HTTPS (443) ו-SSH (22) לצוות הטכני, וחסום Telnet (23), RDP (3389) ושיתוף SMB (445).",
-        goal: 120,
-        baseSpeed: 2.05,
-        stepMs: 20,
-        rules: [
-          { port: "443", title: "פורטל הסטודיו — HTTPS :443", desc: "גישה מאובטחת לשירותי הרשת", defaultVal: "DENY", allow: true },
-          { port: "22", title: "ניהול שרת — SSH :22", desc: "חיבור ניהול מוצפן למנהל המערכת", defaultVal: "DENY", allow: true },
-          { port: "3389", title: "שולחן עבודה מרוחק — RDP :3389", desc: "יעד מרכזי למתקפות כופרה", defaultVal: "ALLOW", allow: false },
-          { port: "445", title: "שיתוף קבצים — SMB :445", desc: "חשוף לתקיפות רשת חיצוניות", defaultVal: "ALLOW", allow: false },
-          { port: "23", title: "ניהול לא מוצפן — Telnet :23", desc: "פרוטוקול פרוץ", defaultVal: "ALLOW", allow: false }
-        ],
+        name: "שלב 2 — Steam",
+        shortName: "Steam",
+        tierTag: "TIER 2 // STEAM",
+        ip: "10.2.0.15",
+        desc: "פלטפורמת המשחקים והורדות של Steam. אפשר HTTPS (443) ו-DNS (53), וחסום Telnet (23), FTP (21) ו-HTTP לא מוצפן (80).",
+        goal: 90,
+        baseSpeed: 1.4,
+        rules: buildRules(["443", "53"], ["23", "21", "80"]),
         traffic: [
-          { port: "22", label: "SSH :22", note: "עדכון שרת מוצפן" },
-          { port: "3389", label: "RDP :3389", note: "ניסיון גישה ל-RDP מהאינטרנט" },
-          { port: "443", label: "HTTPS :443", note: "תעבורת אתר מאובטחת" },
-          { port: "445", label: "SMB :445", note: "סריקת שיתוף קבצים 445" },
-          { port: "22", label: "SSH :22", note: "בדיקת מערכת מרחוק" },
-          { port: "23", label: "Telnet :23", note: "ניסיון התחברות Telnet" },
-          { port: "3389", label: "RDP :3389", note: "מתקפת כוח גס על RDP" }
+          { port: "443", label: "HTTPS :443", note: "הורדת עדכון משחק מאובטחת ב-Steam" },
+          { port: "80", label: "HTTP :80", note: "בקשת חנות לא מוצפנת בפורט 80" },
+          { port: "23", label: "Telnet :23", note: "סריקת Telnet על שרת המשחקים" },
+          { port: "53", label: "DNS :53", note: "שאילתת DNS לשרתי Steam" },
+          { port: "21", label: "FTP :21", note: "ניסיון העברת קבצים ב-FTP" }
         ]
       },
       3: {
-        name: "שלב 3 — שרתי יעדים בענן (קצב מהיר)",
-        shortName: "שרתי יעדים",
-        ip: "10.0.3.50",
-        desc: "שרת ליבה מאובטח בקצב מהיר. אשר רק HTTPS (443) ו-SSH (22), וחסום HTTP לא מוצפן (80), Telnet (23), FTP (21) ו-RDP (3389).",
-        goal: 180,
-        baseSpeed: 2.8,
-        stepMs: 20,
-        rules: [
-          { port: "443", title: "גלישה מוצפנת — HTTPS :443", desc: "תעבורת לקוחות מאובטחת בלבד", defaultVal: "DENY", allow: true },
-          { port: "22", title: "ניהול מאובטח — SSH :22", desc: "גישת ניהול מוצפנת", defaultVal: "DENY", allow: true },
-          { port: "80", title: "גלישה לא מוצפנת — HTTP :80", desc: "ללא הצפנה — יש לחסום כניסה ישירה", defaultVal: "ALLOW", allow: false },
-          { port: "23", title: "Telnet :23", desc: "לא מוצפן", defaultVal: "ALLOW", allow: false },
-          { port: "21", title: "FTP :21", desc: "לא מוצפן", defaultVal: "ALLOW", allow: false },
-          { port: "3389", title: "RDP :3389", desc: "סיכון גבוה", defaultVal: "ALLOW", allow: false }
-        ],
+        name: "שלב 3 — Spotify",
+        shortName: "Spotify",
+        tierTag: "TIER 3 // SPOTIFY",
+        ip: "10.3.0.20",
+        desc: "שרתי הזרמת המוזיקה והפודקאסטים של Spotify. אפשר HTTPS (443) ו-SSH (22) לניהול השרת, וחסום Telnet (23), FTP (21) ו-RDP (3389).",
+        goal: 120,
+        baseSpeed: 1.65,
+        rules: buildRules(["443", "22"], ["23", "21", "3389"]),
         traffic: [
-          { port: "443", label: "HTTPS :443", note: "בקשה מוצפנת לשרת הליבה" },
-          { port: "80", label: "HTTP :80", note: "בקשת HTTP לא מוצפנת" },
+          { port: "443", label: "HTTPS :443", note: "הזרמת שיר מוצפנת ב-Spotify" },
+          { port: "3389", label: "RDP :3389", note: "ניסיון כניסה ל-RDP על שרת האודיו" },
+          { port: "22", label: "SSH :22", note: "ניהול שרת מאובטח ב-SSH" },
+          { port: "23", label: "Telnet :23", note: "ניסיון התחברות Telnet" },
+          { port: "21", label: "FTP :21", note: "ניסיון העלאת קבצים ב-FTP" }
+        ]
+      },
+      4: {
+        name: "שלב 4 — YouTube",
+        shortName: "YouTube",
+        tierTag: "TIER 4 // YOUTUBE",
+        ip: "10.4.0.25",
+        desc: "מערך שידורי הווידאו והעלאות התוכן של YouTube. הגן מפני SMB (445), RDP (3389) ו-Telnet (23), ואפשר HTTPS (443) ו-SSH (22).",
+        goal: 150,
+        baseSpeed: 1.85,
+        rules: buildRules(["443", "22"], ["23", "445", "3389"]),
+        traffic: [
+          { port: "443", label: "HTTPS :443", note: "צפייה בסרטון מוצפן ב-YouTube" },
+          { port: "445", label: "SMB :445", note: "ניסיון גישה לשיתוף קבצים 445" },
+          { port: "3389", label: "RDP :3389", note: "ניסיון חדירה דרך RDP" },
+          { port: "22", label: "SSH :22", note: "עדכון מערכת מוצפן ב-SSH" },
+          { port: "23", label: "Telnet :23", note: "ניסיון חיבור Telnet לא מוצפן" }
+        ]
+      },
+      5: {
+        name: "שלב 5 — Netflix",
+        shortName: "Netflix",
+        tierTag: "TIER 5 // NETFLIX",
+        ip: "10.5.0.30",
+        desc: "שרתי הזרמת הווידאו של Netflix. אפשר רק HTTPS (443) ו-SSH (22), וחסום Telnet (23), FTP (21), SMB (445) ו-RDP (3389).",
+        goal: 180,
+        baseSpeed: 2.05,
+        rules: buildRules(["443", "22"], ["23", "21", "445", "3389"]),
+        traffic: [
+          { port: "443", label: "HTTPS :443", note: "הזרמת סדרה ב-4K מוצפנת ב-Netflix" },
+          { port: "445", label: "SMB :445", note: "סריקת שיתוף קבצים 445" },
+          { port: "21", label: "FTP :21", note: "בקשת העברת קבצים ב-FTP" },
+          { port: "22", label: "SSH :22", note: "בדיקת שרת סטרימינג ב-SSH" },
           { port: "3389", label: "RDP :3389", note: "ניסיון כניסה ל-RDP" },
-          { port: "22", label: "SSH :22", note: "התחברות מנהל מוצפנת" },
-          { port: "21", label: "FTP :21", note: "ניסיון חיבור FTP" },
-          { port: "443", label: "HTTPS :443", note: "תעבורת API מאובטחת" },
-          { port: "23", label: "Telnet :23", note: "בדיקת פורט 23" },
-          { port: "80", label: "HTTP :80", note: "חיבור HTTP פתוח" }
+          { port: "23", label: "Telnet :23", note: "ניסיון Telnet" }
+        ]
+      },
+      6: {
+        name: "שלב 6 — PayPal",
+        shortName: "PayPal",
+        tierTag: "TIER 6 // PAYPAL",
+        ip: "10.6.0.40",
+        desc: "מערכת התשלומים והארנק הדיגיטלי של PayPal. חובה לחסום HTTP לא מוצפן (80), Telnet (23), FTP (21) ו-RDP (3389), ולאפשר HTTPS (443) ו-SSH (22).",
+        goal: 210,
+        baseSpeed: 2.25,
+        rules: buildRules(["443", "22"], ["80", "23", "21", "3389"]),
+        traffic: [
+          { port: "443", label: "HTTPS :443", note: "אישור עסקה מוצפן ב-PayPal" },
+          { port: "80", label: "HTTP :80", note: "ניסיון תשלום לא מוצפן בפורט 80" },
+          { port: "3389", label: "RDP :3389", note: "ניסיון כניסה ל-RDP על שרת התשלומים" },
+          { port: "22", label: "SSH :22", note: "ניהול שרת מאובטח ב-SSH" },
+          { port: "21", label: "FTP :21", note: "ניסיון העברת קבצים ב-FTP" },
+          { port: "23", label: "Telnet :23", note: "ניסיון Telnet" }
+        ]
+      },
+      7: {
+        name: "שלב 7 — Google Drive",
+        shortName: "Google Drive",
+        tierTag: "TIER 7 // GOOGLE DRIVE",
+        ip: "10.7.0.50",
+        desc: "שירות האחסון והסנכרון של Google Drive. אפשר HTTPS (443) ו-SSH (22), וחסום HTTP, Telnet, FTP, SMB ו-RDP.",
+        goal: 240,
+        baseSpeed: 2.45,
+        rules: buildRules(["443", "22"], ["80", "23", "21", "445", "3389"]),
+        traffic: [
+          { port: "443", label: "HTTPS :443", note: "סנכרון קבצים מוצפן ב-Google Drive" },
+          { port: "445", label: "SMB :445", note: "סריקת שיתוף SMB" },
+          { port: "80", label: "HTTP :80", note: "גלישת HTTP לא מוצפנת" },
+          { port: "22", label: "SSH :22", note: "תחזוקת שרת מאובטחת ב-SSH" },
+          { port: "3389", label: "RDP :3389", note: "ניסיון כניסה ל-RDP" },
+          { port: "23", label: "Telnet :23", note: "ניסיון Telnet" },
+          { port: "21", label: "FTP :21", note: "ניסיון FTP" }
+        ]
+      },
+      8: {
+        name: "שלב 8 — Cisco",
+        shortName: "Cisco",
+        tierTag: "TIER 8 // CISCO",
+        ip: "10.8.0.60",
+        desc: "תשתיות התקשורת והנתבים של Cisco. חסום גם SNMP לא מאובטח (161) לצד HTTP, Telnet, FTP ו-RDP, ואפשר HTTPS (443) ו-SSH (22).",
+        goal: 270,
+        baseSpeed: 2.65,
+        rules: buildRules(["443", "22"], ["80", "23", "21", "161", "3389"]),
+        traffic: [
+          { port: "22", label: "SSH :22", note: "חיבור ניהול מוצפן לציוד Cisco" },
+          { port: "161", label: "SNMP :161", note: "סריקת SNMP חיצונית לא מאובטחת" },
+          { port: "443", label: "HTTPS :443", note: "ממשק ניהול מוצפן" },
+          { port: "80", label: "HTTP :80", note: "בקשת HTTP פתוחה" },
+          { port: "3389", label: "RDP :3389", note: "ניסיון התחברות RDP" },
+          { port: "23", label: "Telnet :23", note: "ניסיון Telnet" },
+          { port: "21", label: "FTP :21", note: "ניסיון FTP" }
+        ]
+      },
+      9: {
+        name: "שלב 9 — Amazon Web Services (AWS)",
+        shortName: "AWS Cloud",
+        tierTag: "TIER 9 // AWS CLOUD",
+        ip: "10.9.0.70",
+        desc: "שרתי הענן של AWS. חסום גישה חיצונית לבסיס נתונים MSSQL (1433) ולשיתוף SMB (445) ופורטים לא מוצפנים, ואפשר HTTPS (443) ו-SSH (22).",
+        goal: 300,
+        baseSpeed: 2.85,
+        rules: buildRules(["443", "22"], ["80", "23", "21", "445", "3389", "1433"]),
+        traffic: [
+          { port: "443", label: "HTTPS :443", note: "קריאת API מאובטחת לענן AWS" },
+          { port: "1433", label: "MSSQL :1433", note: "ניסיון גישה ישירה לבסיס נתונים" },
+          { port: "22", label: "SSH :22", note: "גישת ניהול מוצפנת למופע בענן" },
+          { port: "445", label: "SMB :445", note: "סריקת SMB" },
+          { port: "3389", label: "RDP :3389", note: "ניסיון RDP" },
+          { port: "80", label: "HTTP :80", note: "בקשת HTTP" },
+          { port: "23", label: "Telnet :23", note: "ניסיון Telnet" },
+          { port: "21", label: "FTP :21", note: "ניסיון FTP" }
+        ]
+      },
+      10: {
+        name: "שלב 10 — Visa",
+        shortName: "Visa",
+        tierTag: "TIER 10 // VISA",
+        ip: "10.10.0.100",
+        desc: "רשת הסליקה והתשלומים של Visa בקצב מהיר במיוחד. מדיניות הקשחה מלאה: אפשר רק HTTPS (443) ו-SSH (22), וחסום את כל השירותים המסוכנים והלא מוצפנים.",
+        goal: 340,
+        baseSpeed: 3.1,
+        rules: buildRules(["443", "22"], ["80", "23", "21", "445", "3389", "1433"]),
+        traffic: [
+          { port: "443", label: "HTTPS :443", note: "אישור כרטיס אשראי מוצפן ב-Visa" },
+          { port: "1433", label: "MSSQL :1433", note: "ניסיון חדירה למסד הנתונים" },
+          { port: "3389", label: "RDP :3389", note: "ניסיון כניסה ל-RDP" },
+          { port: "22", label: "SSH :22", note: "ניהול מערכת מאובטח ב-SSH" },
+          { port: "445", label: "SMB :445", note: "סריקת SMB" },
+          { port: "80", label: "HTTP :80", note: "בקשת HTTP לא מוצפנת" },
+          { port: "23", label: "Telnet :23", note: "ניסיון Telnet" },
+          { port: "21", label: "FTP :21", note: "ניסיון FTP" }
         ]
       }
     };
 
     const themeBtn = document.getElementById("themeBtn");
+    const stagesStrip = document.getElementById("stagesStrip");
     const setupCard = document.getElementById("setupCard");
     const simCard = document.getElementById("simCard");
     const rulesContainer = document.getElementById("rulesContainer");
     const companyTitle = document.getElementById("companyTitle");
     const policyTag = document.getElementById("policyTag");
+    const simTierTag = document.getElementById("simTierTag");
     const companyDesc = document.getElementById("companyDesc");
     const goalHint = document.getElementById("goalHint");
     const startWaveBtn = document.getElementById("startWaveBtn");
@@ -732,7 +848,7 @@
     });
 
     let currentLevel = 1;
-    let completedLevels = { 1: false, 2: false, 3: false };
+    let completedLevels = {};
     let score = 0;
     let hp = 100;
     let pktIndex = 0;
@@ -740,6 +856,24 @@
     let timer = null;
     let active = false;
     let activeRules = {};
+
+    function renderStagesStrip() {
+      stagesStrip.innerHTML = "";
+      for (let i = 1; i <= 10; i++) {
+        const cfg = LEVELS[i];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "stage-btn";
+        if (i === currentLevel) btn.classList.add("active");
+        if (completedLevels[i]) btn.classList.add("done");
+        btn.innerHTML = `
+          <span class="st-num">STAGE ${i}/10 • ${cfg.goal} PTS</span>
+          <span class="st-name">${cfg.shortName}</span>
+        `;
+        btn.addEventListener("click", () => renderLevelSetup(i));
+        stagesStrip.appendChild(btn);
+      }
+    }
 
     function updateHpVisual() {
       hpTxt.textContent = `${hp}%`;
@@ -776,17 +910,12 @@
       simCard.classList.add("hidden");
       setupCard.classList.remove("hidden");
 
-      [1, 2, 3].forEach((n) => {
-        const tab = document.getElementById(`tab${n}`);
-        tab.classList.toggle("active", n === lvlNum);
-        tab.classList.toggle("completed", completedLevels[n]);
-      });
-
       const cfg = LEVELS[lvlNum];
       companyTitle.textContent = cfg.name;
-      policyTag.textContent = `FIREWALL POLICY // LEVEL ${lvlNum}`;
+      policyTag.textContent = cfg.tierTag;
+      simTierTag.textContent = cfg.tierTag;
       companyDesc.textContent = cfg.desc;
-      goalHint.textContent = `צבור ${cfg.goal} נקודות כדי לאבטח את החברה ולעבור לשלב הבא.`;
+      goalHint.textContent = `יעד שלב: ${cfg.goal} נקודות כדי לעבור לשלב ${lvlNum < 10 ? lvlNum + 1 : "הסיום"}.`;
       targetTxt.textContent = cfg.goal;
       serverIpTxt.textContent = cfg.ip;
 
@@ -806,6 +935,8 @@
         `;
         rulesContainer.appendChild(row);
       });
+
+      renderStagesStrip();
     }
 
     function collectRules() {
@@ -829,16 +960,16 @@
 
       if (passedGoal) {
         completedLevels[currentLevel] = true;
-        document.getElementById(`tab${currentLevel}`).classList.add("completed");
+        renderStagesStrip();
       }
 
-      if (passedGoal && currentLevel < 3) {
+      if (passedGoal && currentLevel < 10) {
         nextLevelBtn.classList.remove("hidden");
-        statusBox.innerHTML = `<span class="ok">✔ המערכת מאובטחת!</span> הגעת ל-${score} נקודות ב-<strong>${cfg.shortName}</strong>. לחץ על <b>"המשך לחברה הבאה"</b>!`;
-      } else if (passedGoal && currentLevel === 3) {
-        statusBox.innerHTML = `<span class="ok">🏆 ניצחון סייבר מלא!</span> אבטחת בהצלחה את כל 3 החברות.`;
+        statusBox.innerHTML = `<span class="ok">✔ שלב ${currentLevel} הושלם!</span> צברת ${score} נקודות ב-<strong>${cfg.name}</strong>. לחץ על <b>"המשך לחברה הבאה"</b>!`;
+      } else if (passedGoal && currentLevel === 10) {
+        statusBox.innerHTML = `<span class="ok">🏆 אלוף חומות האש!</span> השלמת את כל 10 השלבים בהצלחה!`;
       } else {
-        statusBox.innerHTML = `<span class="warn">הגל הסתיים.</span> צברת ${score} מתוך ${cfg.goal} נקודות (תקינות שרת: ${hp}%). חזור לחוקי חומת האש לתיקון.`;
+        statusBox.innerHTML = `<span class="warn">הגל הסתיים.</span> צברת ${score} מתוך ${cfg.goal} נקודות (תקינות שרת: ${hp}%). חזור לחוקי חומת האש או נסה שוב.`;
       }
     }
 
@@ -858,13 +989,13 @@
         triggerVisualHit(true, allowed ? "PASS +30" : "DROP +30");
         statusBox.innerHTML = allowed
           ? `<span class="ok">✔ עבר לשרת (+30):</span> ${pkt.label} (${pkt.note}) — מאושר כנדרש.`
-          : `<span class="ok">✔ יורט בשער (+30):</span> ${pkt.label} (${pkt.note}) — נחסם בחומת האש.`;
+          : `<span class="ok">✔ נחסם בשער (+30):</span> ${pkt.label} (${pkt.note}) — נחסם בחומת האש.`;
       } else {
         hp = Math.max(0, hp - 25);
         triggerVisualHit(false, allowed ? "BREACH!" : "BLOCKED!");
         statusBox.innerHTML = allowed
           ? `<span class="err">✘ חדירה לשרת!</span> ${pkt.label} (${pkt.note}) היה צריך להיחסם (DENY).`
-          : `<span class="err">✘ חסימה שגויה!</span> ${pkt.label} (${pkt.note}) אמור לעבור ב-${cfg.shortName}.`;
+          : `<span class="err">✘ חסימה שגויה!</span> ${pkt.label} (${pkt.note}) אמור לעבור בשלב זה.`;
       }
 
       scoreTxt.textContent = score;
@@ -881,16 +1012,16 @@
       }
 
       pktIndex += 1;
-      setTimeout(spawnNextPacket, 750);
+      setTimeout(spawnNextPacket, 700);
     }
 
     function spawnNextPacket() {
       const cfg = LEVELS[currentLevel];
       const pkt = cfg.traffic[pktIndex % cfg.traffic.length];
-      const currentSpeed = cfg.baseSpeed + Math.min(score / 120, 1.5);
+      const currentSpeed = cfg.baseSpeed + Math.min(score / 180, 1.4);
 
       active = true;
-      speedTxt.textContent = `x${(currentSpeed / 1.4).toFixed(1)}`;
+      speedTxt.textContent = `x${(currentSpeed / 1.2).toFixed(1)}`;
       pktBox.textContent = pkt.label;
       pktBox.classList.remove("hidden");
 
@@ -908,7 +1039,7 @@
           const ruleAction = activeRules[pkt.port] ? activeRules[pkt.port].action : "DENY";
           handlePacketResult(ruleAction === "ALLOW");
         }
-      }, cfg.stepMs);
+      }, 20);
     }
 
     startWaveBtn.addEventListener("click", () => {
@@ -934,11 +1065,7 @@
     });
 
     nextLevelBtn.addEventListener("click", () => {
-      if (currentLevel < 3) renderLevelSetup(currentLevel + 1);
-    });
-
-    [1, 2, 3].forEach((n) => {
-      document.getElementById(`tab${n}`).addEventListener("click", () => renderLevelSetup(n));
+      if (currentLevel < 10) renderLevelSetup(currentLevel + 1);
     });
 
     overrideAllowBtn.addEventListener("click", () => handlePacketResult(true));
