@@ -3,61 +3,53 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PacketLab — Firewall Defender</title>
+  <title>PacketLab — הגדרת חומת אש והגנת שרת</title>
   <style>
     :root {
-      --bg: #060b16;
+      --bg: #070d19;
       --surface: #0f172a;
-      --surface-2: #17233b;
+      --surface-2: #162238;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --border: #263656;
+      --border: #273756;
       --accent: #38bdf8;
       --ok: #22c55e;
       --err: #ef4444;
-      --gold: #facc15;
+      --warn: #f59e0b;
     }
 
     [data-theme="light"] {
       --bg: #eef2f6;
       --surface: #ffffff;
-      --surface-2: #e2e8f0;
+      --surface-2: #f1f5f9;
       --text: #0f172a;
       --muted: #475569;
       --border: #cbd5e1;
       --accent: #0284c7;
       --ok: #16a34a;
       --err: #dc2626;
-      --gold: #ca8a04;
+      --warn: #d97706;
     }
 
-    * { box-sizing: border-box; user-select: none; }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
+      line-height: 1.5;
     }
 
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 24px;
+      padding: 14px 24px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
     }
 
     .brand h1 {
@@ -66,629 +58,448 @@
       color: var(--accent);
     }
 
-    .brand span {
+    .brand p {
+      margin: 2px 0 0;
       font-size: 0.85rem;
       color: var(--muted);
     }
 
-    .top-btns {
-      display: flex;
-      gap: 8px;
-    }
-
-    button {
+    button, select {
       font: inherit;
       padding: 8px 14px;
-      border-radius: 10px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
       cursor: pointer;
       font-weight: 600;
-      transition: transform 0.1s ease, filter 0.15s ease;
     }
 
-    button:active { transform: scale(0.96); }
+    button.primary {
+      background: var(--accent);
+      color: #041e2e;
+      border-color: transparent;
+      font-weight: 700;
+    }
 
-    .game-wrap {
-      max-width: 920px;
-      width: 100%;
-      margin: 18px auto;
-      padding: 0 16px;
+    button.ok-btn {
+      background: var(--ok);
+      color: #052e16;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    button.err-btn {
+      background: var(--err);
+      color: #fff;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 20px auto;
+      padding: 0 16px 36px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      flex: 1;
+      gap: 16px;
     }
 
-    /* Quick Cheat-Sheet Bar */
-    .cheat-bar {
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+    }
+
+    .sub {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .rules-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rule-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       flex-wrap: wrap;
-      gap: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 0.88rem;
     }
 
-    .cheat-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .rule-title {
+      font-weight: 700;
+      font-size: 0.95rem;
     }
 
-    .dot-safe {
-      width: 10px; height: 10px; border-radius: 50%; background: var(--ok); display: inline-block;
+    .mono {
+      font-family: ui-monospace, monospace;
+      direction: ltr;
+      display: inline-block;
     }
 
-    .dot-bad {
-      width: 10px; height: 10px; border-radius: 50%; background: var(--err); display: inline-block;
-    }
-
-    /* HUD */
-    .hud {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-    }
-
-    @media (max-width: 600px) {
-      .hud { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    .hud-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      text-align: center;
-    }
-
-    .hud-label {
-      font-size: 0.78rem;
+    .rule-desc {
+      font-size: 0.82rem;
       color: var(--muted);
-    }
-
-    .hud-val {
-      font-size: 1.35rem;
-      font-weight: 800;
       margin-top: 2px;
     }
 
-    .hud-val.score { color: var(--accent); }
-    .hud-val.combo { color: var(--gold); }
-    .hud-val.hp { color: var(--ok); }
+    .footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
 
-    /* Arena */
-    .arena {
+    /* Live Stage */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .lane {
       position: relative;
-      height: 290px;
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
+      height: 170px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 24px;
-    }
-
-    .arena.shake {
-      animation: arenaShake 0.3s ease;
-      border-color: var(--err);
-    }
-
-    @keyframes arenaShake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-7px); }
-      75% { transform: translateX(7px); }
-    }
-
-    .track-line {
-      position: absolute;
-      top: 50%;
-      left: 90px;
-      right: 90px;
-      height: 4px;
-      background: repeating-linear-gradient(
-        90deg,
-        var(--border) 0,
-        var(--border) 12px,
-        transparent 12px,
-        transparent 24px
-      );
-      transform: translateY(-50%);
-      z-index: 1;
+      padding: 0 20px;
+      overflow: hidden;
     }
 
     .endpoint {
       z-index: 3;
-      background: var(--surface-2);
-      border: 2px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
       text-align: center;
       width: 105px;
+      font-size: 0.82rem;
+      font-weight: 700;
     }
 
-    .endpoint.server {
-      border-color: var(--accent);
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
-    }
-
-    .endpoint-icon { font-size: 1.8rem; }
-    .endpoint-name { font-size: 0.82rem; font-weight: 700; margin-top: 4px; }
-
-    /* Firewall Gate in Center */
-    .fw-gate {
+    .fw-wall {
       position: absolute;
-      left: 145px;
-      top: 24px;
-      bottom: 24px;
-      width: 10px;
-      border-radius: 8px;
+      left: 140px;
+      top: 18px;
+      bottom: 18px;
+      width: 8px;
+      border-radius: 6px;
       background: var(--accent);
-      box-shadow: 0 0 18px var(--accent);
       z-index: 2;
-      transition: background 0.15s, box-shadow 0.15s;
     }
 
-    .fw-gate.flash-ok {
-      background: var(--ok);
-      box-shadow: 0 0 28px var(--ok);
-    }
-
-    .fw-gate.flash-err {
-      background: var(--err);
-      box-shadow: 0 0 28px var(--err);
-    }
-
-    /* Moving Packet */
-    .packet {
+    .pkt {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
       z-index: 4;
-      background: var(--surface-2);
+      background: var(--surface);
       border: 2px solid var(--accent);
-      border-radius: 12px;
-      padding: 10px 14px;
-      min-width: 145px;
-      text-align: center;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    }
-
-    .packet-port {
-      font-family: ui-monospace, monospace;
-      font-weight: 800;
-      font-size: 1.05rem;
-      direction: ltr;
-    }
-
-    .packet-desc {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    /* Floating Feedback Toast */
-    .feedback-banner {
-      position: absolute;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 6px 16px;
-      border-radius: 999px;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
       font-weight: 700;
-      font-size: 0.9rem;
-      z-index: 6;
-      opacity: 0;
-      transition: opacity 0.2s ease;
       white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
     }
 
-    .feedback-banner.show { opacity: 1; }
-    .feedback-banner.ok { background: var(--ok); color: #052e16; }
-    .feedback-banner.err { background: var(--err); color: #fff; }
+    .status-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border-right: 4px solid var(--accent);
+      font-size: 0.92rem;
+    }
 
-    /* Overlay Screen (Start / Game Over) */
-    .overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(6, 11, 22, 0.88);
-      backdrop-filter: blur(4px);
-      z-index: 10;
+    .manual-override {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-      gap: 12px;
-    }
-
-    [data-theme="light"] .overlay {
-      background: rgba(241, 245, 249, 0.92);
-    }
-
-    .overlay h2 {
-      margin: 0;
-      font-size: 1.6rem;
-      color: var(--accent);
-    }
-
-    .overlay p {
-      margin: 0;
-      max-width: 460px;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .play-btn {
-      background: var(--accent);
-      color: #041e2e;
-      border: none;
-      padding: 12px 32px;
-      font-size: 1.1rem;
-      font-weight: 800;
-      border-radius: 12px;
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.4);
-      margin-top: 6px;
-    }
-
-    /* Action Buttons */
-    .action-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    .btn-block {
-      background: var(--err);
-      color: #fff;
-      border: none;
-      padding: 18px;
-      font-size: 1.2rem;
-      font-weight: 800;
-      border-radius: 14px;
-      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3);
-    }
-
-    .btn-allow {
-      background: var(--ok);
-      color: #052e16;
-      border: none;
-      padding: 18px;
-      font-size: 1.2rem;
-      font-weight: 800;
-      border-radius: 14px;
-      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.3);
-    }
-
-    .key-hint {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      opacity: 0.85;
-      margin-top: 2px;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
     }
 
     .hidden { display: none !important; }
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
+    .warn { color: var(--warn); }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <h1>PacketLab // Firewall Defender</h1>
-      <span>הגן על השרת בזמן אמת</span>
+      <h1>PacketLab</h1>
+      <p>שלב 1: הגדרת חומת אש ← שלב 2: הגנה על השרת מפני תעבורה נכנסת</p>
     </div>
-    <div class="top-btns">
-      <button id="soundBtn" type="button">סאונד: פעיל</button>
-      <button id="themeBtn" type="button">מצב תצוגה</button>
-    </div>
+    <button id="themeBtn" type="button">מצב בהיר / כהה</button>
   </header>
 
-  <main class="game-wrap">
-    <!-- Simple Visual Cheat Sheet -->
-    <div class="cheat-bar">
-      <div class="cheat-item">
-        <span class="dot-safe"></span>
-        <span><strong>אשר (ALLOW):</strong> HTTPS (443), SSH (22), DNS (53)</span>
-      </div>
-      <div class="cheat-item">
-        <span class="dot-bad"></span>
-        <span><strong>חסום (BLOCK):</strong> Telnet (23), FTP (21), RDP (3389), DDoS</span>
-      </div>
-    </div>
+  <main class="wrap">
+    <!-- STEP 1: CONFIGURE FIREWALL FIRST -->
+    <section class="card" id="setupCard">
+      <h2>שלב 1: הגדר את חוקי חומת האש לפני תחילת המשחק</h2>
+      <p class="sub">
+        חומת האש עומדת בכניסה לשרת ומסננת תעבורה שמגיעה <strong>מהאינטרנט לעבר השרת</strong>.
+        אל תחסום הכול: אשר שירותים חיוניים ומאובטחים, וחסום שירותים לא מוצפנים או מסוכנים.
+      </p>
 
-    <!-- HUD -->
-    <div class="hud">
-      <div class="hud-box">
-        <div class="hud-label">ניקוד</div>
-        <div class="hud-val score" id="scoreVal">0</div>
-      </div>
-      <div class="hud-box">
-        <div class="hud-label">רצף (Combo)</div>
-        <div class="hud-val combo" id="comboVal">x1</div>
-      </div>
-      <div class="hud-box">
-        <div class="hud-label">שיא אישי</div>
-        <div class="hud-val" id="bestVal">0</div>
-      </div>
-      <div class="hud-box">
-        <div class="hud-label">תקינות שרת</div>
-        <div class="hud-val hp" id="hpVal">100%</div>
-      </div>
-    </div>
+      <div class="rules-list">
+        <div class="rule-item">
+          <div>
+            <div class="rule-title">גלישה מאובטחת לאתר — <span class="mono">HTTPS :443</span></div>
+            <div class="rule-desc">תעבורת לקוחות מוצפנת. חסימה תמנע גישה לאתר.</div>
+          </div>
+          <select id="rule443">
+            <option value="DENY">DENY (חסום)</option>
+            <option value="ALLOW">ALLOW (אפשר)</option>
+          </select>
+        </div>
 
-    <!-- Game Arena -->
-    <div class="arena" id="arena">
-      <div class="feedback-banner" id="feedbackBanner">מעולה!</div>
-      <div class="track-line"></div>
+        <div class="rule-item">
+          <div>
+            <div class="rule-title">ניהול שרת מוצפן — <span class="mono">SSH :22</span></div>
+            <div class="rule-desc">חיבור ניהול מאובטח למנהל המערכת.</div>
+          </div>
+          <select id="rule22">
+            <option value="DENY">DENY (חסום)</option>
+            <option value="ALLOW">ALLOW (אפשר)</option>
+          </select>
+        </div>
 
-      <!-- Server on Left (in RTL visual flow) -->
-      <div class="endpoint server">
-        <div class="endpoint-icon">🖥️</div>
-        <div class="endpoint-name">השרת שלך</div>
+        <div class="rule-item">
+          <div>
+            <div class="rule-title">חיבור מרוחק ישן — <span class="mono">Telnet :23</span></div>
+            <div class="rule-desc">שולח נתונים וסיסמאות ללא הצפנה — חשוף להאזנה.</div>
+          </div>
+          <select id="rule23">
+            <option value="ALLOW">ALLOW (אפשר)</option>
+            <option value="DENY">DENY (חסום)</option>
+          </select>
+        </div>
+
+        <div class="rule-item">
+          <div>
+            <div class="rule-title">העברת קבצים פרוצה — <span class="mono">FTP :21</span></div>
+            <div class="rule-desc">פרוטוקול ישן ולא מוצפן להעברת קבצים.</div>
+          </div>
+          <select id="rule21">
+            <option value="ALLOW">ALLOW (אפשר)</option>
+            <option value="DENY">DENY (חסום)</option>
+          </select>
+        </div>
+
+        <div class="rule-item">
+          <div>
+            <div class="rule-title">שולחן עבודה מרוחק — <span class="mono">RDP :3389</span></div>
+            <div class="rule-desc">פתוח לאינטרנט מהווה מטרה נפוצה למתקפות חיצוניות.</div>
+          </div>
+          <select id="rule3389">
+            <option value="ALLOW">ALLOW (אפשר)</option>
+            <option value="DENY">DENY (חסום)</option>
+          </select>
+        </div>
       </div>
 
-      <!-- Firewall Gate -->
-      <div class="fw-gate" id="fwGate"></div>
+      <div class="footer-bar">
+        <span class="sub" style="margin:0;">טיפ: 443 ו-22 מומלץ לאפשר; 23, 21 ו-3389 מומלץ לחסום.</span>
+        <button class="primary" id="startSimBtn" type="button">שמור הגדרות והתחל מבחן תעבורה</button>
+      </div>
+    </section>
 
-      <!-- Active Packet -->
-      <div class="packet hidden" id="packetEl">
-        <div class="packet-port" id="pktPort">HTTPS :443</div>
-        <div class="packet-desc" id="pktDesc">גלישה מאובטחת</div>
+    <!-- STEP 2: SLOW, CLEAR INBOUND PACKET SIMULATION -->
+    <section class="card hidden" id="simCard">
+      <h2>שלב 2: מעקב אחר חבילות נכנסות (מהאינטרנט לשרת)</h2>
+
+      <div class="hud">
+        <span>נקודות: <span id="scoreTxt" class="ok">0</span></span>
+        <span>חבילה: <span id="roundTxt">1 / 8</span></span>
+        <span>תקינות שרת: <span id="hpTxt" class="ok">100%</span></span>
       </div>
 
-      <!-- Internet on Right -->
-      <div class="endpoint">
-        <div class="endpoint-icon">🌐</div>
-        <div class="endpoint-name">אינטרנט</div>
+      <div class="lane" id="lane">
+        <div class="endpoint">🖥️ השרת<br><span class="mono" style="font-size:0.72rem; color:var(--muted);">10.0.0.15</span></div>
+        <div class="fw-wall"></div>
+        <div class="pkt hidden" id="pktBox"></div>
+        <div class="endpoint">🌐 אינטרנט<br><span class="mono" style="font-size:0.72rem; color:var(--muted);">תעבורה נכנסת</span></div>
       </div>
 
-      <!-- Start / Game Over Overlay -->
-      <div class="overlay" id="overlay">
-        <h2 id="overlayTitle">מוכן להגן על הרשת?</h2>
-        <p id="overlayText">
-          חבילות מידע ינועו מהאינטרנט לעבר השרת שלך. אשר חבילות מאובטחות וחסום מתקפות ופרוטוקולים פרוצים לפני שיגיעו לשער!
-        </p>
-        <button class="play-btn" id="startBtn" type="button">התחל משחק</button>
+      <div class="manual-override">
+        <button class="ok-btn" id="overrideAllowBtn" type="button">אשר חבילה נוכחית ידנית</button>
+        <button class="err-btn" id="overrideBlockBtn" type="button">חסום חבילה נוכחית ידנית</button>
+        <button id="backSetupBtn" type="button">חזור לשנות חוקים</button>
       </div>
-    </div>
 
-    <!-- Big Responsive Controls -->
-    <div class="action-bar">
-      <button class="btn-block" id="blockBtn" type="button">
-        🛡️ חסום חבילה (BLOCK)
-        <span class="key-hint">מקש שמאלי או A</span>
-      </button>
-      <button class="btn-allow" id="allowBtn" type="button">
-        ✅ אשר מעבר (ALLOW)
-        <span class="key-hint">מקש ימני או D</span>
-      </button>
-    </div>
+      <div class="status-box" id="statusBox">
+        החבילות נעות לאט מהאינטרנט (ימין) אל חומת האש והשרת (שמאל). חומת האש פועלת לפי החוקים שהגדרת — ותוכל גם לעקוף ידנית אם תרצה.
+      </div>
+    </section>
   </main>
 
   <script>
-    const htmlEl = document.documentElement;
     const themeBtn = document.getElementById("themeBtn");
-    const soundBtn = document.getElementById("soundBtn");
-    const arena = document.getElementById("arena");
-    const fwGate = document.getElementById("fwGate");
-    const packetEl = document.getElementById("packetEl");
-    const pktPort = document.getElementById("pktPort");
-    const pktDesc = document.getElementById("pktDesc");
-    const feedbackBanner = document.getElementById("feedbackBanner");
-    const overlay = document.getElementById("overlay");
-    const overlayTitle = document.getElementById("overlayTitle");
-    const overlayText = document.getElementById("overlayText");
-    const startBtn = document.getElementById("startBtn");
-    const blockBtn = document.getElementById("blockBtn");
-    const allowBtn = document.getElementById("allowBtn");
+    const setupCard = document.getElementById("setupCard");
+    const simCard = document.getElementById("simCard");
+    const startSimBtn = document.getElementById("startSimBtn");
+    const backSetupBtn = document.getElementById("backSetupBtn");
+    const overrideAllowBtn = document.getElementById("overrideAllowBtn");
+    const overrideBlockBtn = document.getElementById("overrideBlockBtn");
 
-    const scoreVal = document.getElementById("scoreVal");
-    const comboVal = document.getElementById("comboVal");
-    const bestVal = document.getElementById("bestVal");
-    const hpVal = document.getElementById("hpVal");
-
-    let bestScore = Number(localStorage.getItem("packetlab_best") || 0);
-    bestVal.textContent = bestScore;
-
-    let soundOn = true;
-    let audioCtx = null;
-
-    function playTone(freq, type = "sine", duration = 0.12) {
-      if (!soundOn) return;
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    }
-
-    soundBtn.addEventListener("click", () => {
-      soundOn = !soundOn;
-      soundBtn.textContent = soundOn ? "סאונד: פעיל" : "סאונד: מושתק";
-    });
+    const lane = document.getElementById("lane");
+    const pktBox = document.getElementById("pktBox");
+    const statusBox = document.getElementById("statusBox");
+    const scoreTxt = document.getElementById("scoreTxt");
+    const roundTxt = document.getElementById("roundTxt");
+    const hpTxt = document.getElementById("hpTxt");
 
     themeBtn.addEventListener("click", () => {
-      const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      htmlEl.setAttribute("data-theme", next);
+      const html = document.documentElement;
+      html.setAttribute("data-theme", html.getAttribute("data-theme") === "dark" ? "light" : "dark");
     });
 
-    const PACKET_TYPES = [
-      { port: "HTTPS :443", desc: "גלישת לקוחות מוצפנת", safe: true, reason: "HTTPS (443) מוצפן ולגיטימי!" },
-      { port: "SSH :22", desc: "ניהול שרת מאובטח", safe: true, reason: "SSH (22) הוא ערוץ ניהול מוצפן!" },
-      { port: "DNS :53", desc: "שאילתת כתובת דומיין", safe: true, reason: "DNS (53) חיוני לתרגום שמות מתחם!" },
-      { port: "Telnet :23", desc: "חיבור ללא הצפנה!", safe: false, reason: "Telnet (23) שולח סיסמאות בטקסט גלוי!" },
-      { port: "FTP :21", desc: "העברת קבצים פרוצה", safe: false, reason: "FTP (21) חשוף להאזנה ברשת!" },
-      { port: "RDP :3389", desc: "שולחן עבודה מרוחק", safe: false, reason: "RDP (3389) פתוח הוא יעד לכופרה!" },
-      { port: "SYN Flood", desc: "מתקפת עומס DDoS", safe: false, reason: "מתקפת DDoS חייבת להיחסם בשער!" },
-      { port: "SMB :445", desc: "סריקת שיתוף קבצים", safe: false, reason: "פורט 445 חיצוני משמש להפצת נוזקות!" }
+    const SCENARIOS = [
+      { port: "443", name: "HTTPS :443", safe: true, note: "גלישה מוצפנת לשרת האתר" },
+      { port: "23", name: "Telnet :23", safe: false, note: "חיבור ניהול לא מוצפן" },
+      { port: "22", name: "SSH :22", safe: true, note: "גישת ניהול מוצפנת לשרת" },
+      { port: "21", name: "FTP :21", safe: false, note: "העברת קבצים ללא הצפנה" },
+      { port: "3389", name: "RDP :3389", safe: false, note: "ניסיון חיבור שולחן עבודה מרוחק" },
+      { port: "443", name: "HTTPS :443", safe: true, note: "בקשת לקוח מאובטחת" },
+      { port: "23", name: "Telnet :23", safe: false, note: "סריקת שירות Telnet חיצוני" },
+      { port: "22", name: "SSH :22", safe: true, note: "בדיקת תחזוקה מוצפנת" }
     ];
 
-    let running = false;
+    let rules = {};
+    let idx = 0;
     let score = 0;
-    let combo = 1;
     let hp = 100;
-    let currentPacket = null;
-    let packetX = 0;
-    let speed = 2.6;
-    let animFrame = null;
-    let bannerTimer = null;
+    let pktX = 0;
+    let timer = null;
+    let active = false;
 
-    function showBanner(text, isOk) {
-      clearTimeout(bannerTimer);
-      feedbackBanner.textContent = text;
-      feedbackBanner.className = `feedback-banner show ${isOk ? "ok" : "err"}`;
-      bannerTimer = setTimeout(() => {
-        feedbackBanner.classList.remove("show");
-      }, 1300);
+    function readRules() {
+      rules = {
+        "443": document.getElementById("rule443").value,
+        "22": document.getElementById("rule22").value,
+        "23": document.getElementById("rule23").value,
+        "21": document.getElementById("rule21").value,
+        "3389": document.getElementById("rule3389").value
+      };
     }
 
-    function flashGate(isOk) {
-      fwGate.classList.remove("flash-ok", "flash-err");
-      void fwGate.offsetWidth;
-      fwGate.classList.add(isOk ? "flash-ok" : "flash-err");
-      setTimeout(() => fwGate.classList.remove("flash-ok", "flash-err"), 250);
+    function finishRound() {
+      active = false;
+      clearInterval(timer);
+      pktBox.classList.add("hidden");
+      statusBox.innerHTML =
+        `<strong>המבחן הסתיים!</strong> ניקוד: <span class="ok">${score}</span> | תקינות שרת: <span class="${hp > 40 ? "ok" : "err"}">${hp}%</span>. ` +
+        `לחץ על <b>"חזור לשנות חוקים"</b> כדי לנסות הגדרות אחרות.`;
     }
 
-    function updateHUD() {
-      scoreVal.textContent = score;
-      comboVal.textContent = `x${combo}`;
-      hpVal.textContent = `${hp}%`;
-      hpVal.style.color = hp > 50 ? "var(--ok)" : hp > 25 ? "var(--gold)" : "var(--err)";
+    function resolvePacket(allowed) {
+      if (!active) return;
+      active = false;
+      clearInterval(timer);
+      pktBox.classList.add("hidden");
 
-      if (score > bestScore) {
-        bestScore = score;
-        bestVal.textContent = bestScore;
-        localStorage.setItem("packetlab_best", bestScore);
-      }
-    }
+      const item = SCENARIOS[idx];
+      const correct = allowed === item.safe;
 
-    function spawnPacket() {
-      const item = PACKET_TYPES[Math.floor(Math.random() * PACKET_TYPES.length)];
-      currentPacket = item;
-      pktPort.textContent = item.port;
-      pktDesc.textContent = item.desc;
-
-      const arenaWidth = arena.clientWidth;
-      packetX = arenaWidth - 260;
-      packetEl.style.left = `${packetX}px`;
-      packetEl.classList.remove("hidden");
-    }
-
-    function gameOver() {
-      running = false;
-      cancelAnimationFrame(animFrame);
-      packetEl.classList.add("hidden");
-      overlayTitle.textContent = "השרת נפרץ! (Game Over)";
-      overlayText.textContent = `צברת ${score} נקודות (שיא: ${bestScore}). לחץ כדי לשחק שוב ולשפר את השיא!`;
-      startBtn.textContent = "שחק שוב";
-      overlay.classList.remove("hidden");
-      playTone(150, "sawtooth", 0.35);
-    }
-
-    function handleDecision(userAllowed) {
-      if (!running || !currentPacket) return;
-
-      const isCorrect = userAllowed === currentPacket.safe;
-
-      if (isCorrect) {
-        score += 10 * combo;
-        combo = Math.min(combo + 1, 8);
-        speed = Math.min(speed + 0.14, 7.2);
-        flashGate(true);
-        showBanner(
-          userAllowed ? `עבר בהצלחה! (+${10 * (combo - 1)})` : `נחסם בזמן! (+${10 * (combo - 1)})`,
-          true
-        );
-        playTone(userAllowed ? 620 : 480, "triangle", 0.12);
+      if (correct) {
+        score += 15;
+        statusBox.innerHTML = allowed
+          ? `<span class="ok">✔ עבר לשרת:</span> ${item.name} (${item.note}) — תקין ובטוח.`
+          : `<span class="ok">✔ נחסם בחומת האש:</span> ${item.name} (${item.note}) — מנע סיכון מהשרת.`;
       } else {
-        combo = 1;
-        hp = Math.max(0, hp - 20);
-        flashGate(false);
-        arena.classList.remove("shake");
-        void arena.offsetWidth;
-        arena.classList.add("shake");
-        showBanner(`טעות! ${currentPacket.reason}`, false);
-        playTone(190, "sawtooth", 0.22);
+        hp = Math.max(0, hp - 25);
+        score = Math.max(0, score - 5);
+        statusBox.innerHTML = allowed
+          ? `<span class="err">✘ חבילה מסוכנת נכנסה לשרת!</span> ${item.name} (${item.note}) היה צריך להיחסם (DENY).`
+          : `<span class="err">✘ חסימה שגויה!</span> ${item.name} (${item.note}) הוא שירות מותר (ALLOW).`;
       }
 
-      updateHUD();
+      scoreTxt.textContent = score;
+      hpTxt.textContent = `${hp}%`;
 
-      if (hp <= 0) {
-        gameOver();
+      idx += 1;
+      if (idx >= SCENARIOS.length || hp <= 0) {
+        setTimeout(finishRound, 600);
       } else {
-        spawnPacket();
+        setTimeout(launchPacket, 950);
       }
     }
 
-    function loop() {
-      if (!running) return;
+    function launchPacket() {
+      const item = SCENARIOS[idx];
+      active = true;
+      roundTxt.textContent = `${idx + 1} / ${SCENARIOS.length}`;
+      pktBox.textContent = `${item.name}`;
+      pktBox.classList.remove("hidden");
 
-      packetX -= speed;
-      packetEl.style.left = `${packetX}px`;
+      // Move right-to-left (from Internet on right toward Firewall on left)
+      pktX = lane.clientWidth - 250;
+      pktBox.style.left = `${pktX}px`;
+      statusBox.innerHTML = `מגיעה חבילה מהאינטרנט: <strong>${item.name}</strong> — ${item.note}...`;
 
-      // Reached firewall gate without decision
-      if (packetX <= 155) {
-        combo = 1;
-        hp = Math.max(0, hp - 20);
-        flashGate(false);
-        arena.classList.remove("shake");
-        void arena.offsetWidth;
-        arena.classList.add("shake");
-        showBanner(`החמצת חבילה! ${currentPacket.reason}`, false);
-        playTone(180, "sawtooth", 0.22);
-        updateHUD();
+      clearInterval(timer);
+      timer = setInterval(() => {
+        if (!active) return;
+        pktX -= 1.4; // Slow, easy-to-read pace
+        pktBox.style.left = `${pktX}px`;
 
-        if (hp <= 0) {
-          gameOver();
-          return;
+        if (pktX <= 152) {
+          const ruleAction = rules[item.port];
+          resolvePacket(ruleAction === "ALLOW");
         }
-        spawnPacket();
-      }
-
-      animFrame = requestAnimationFrame(loop);
+      }, 20);
     }
 
-    function startGame() {
+    startSimBtn.addEventListener("click", () => {
+      readRules();
+      idx = 0;
       score = 0;
-      combo = 1;
       hp = 100;
-      speed = 2.6;
-      running = true;
-      overlay.classList.add("hidden");
-      updateHUD();
-      spawnPacket();
-      playTone(520, "sine", 0.15);
-      cancelAnimationFrame(animFrame);
-      animFrame = requestAnimationFrame(loop);
-    }
-
-    startBtn.addEventListener("click", startGame);
-    allowBtn.addEventListener("click", () => handleDecision(true));
-    blockBtn.addEventListener("click", () => handleDecision(false));
-
-    window.addEventListener("keydown", (e) => {
-      if (!running) return;
-      if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") {
-        handleDecision(true);
-      } else if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") {
-        handleDecision(false);
-      }
+      scoreTxt.textContent = "0";
+      hpTxt.textContent = "100%";
+      setupCard.classList.add("hidden");
+      simCard.classList.remove("hidden");
+      launchPacket();
     });
+
+    backSetupBtn.addEventListener("click", () => {
+      active = false;
+      clearInterval(timer);
+      pktBox.classList.add("hidden");
+      simCard.classList.add("hidden");
+      setupCard.classList.remove("hidden");
+    });
+
+    overrideAllowBtn.addEventListener("click", () => resolvePacket(true));
+    overrideBlockBtn.addEventListener("click", () => resolvePacket(false));
   </script>
 </body>
 </html>
