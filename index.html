@@ -3,485 +3,379 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PacketLab — סימולטור חומת אש ואבטחת רשתות</title>
+  <title>PacketLab — Firewall Defender</title>
   <style>
     :root {
-      --bg: #070d19;
+      --bg: #060b16;
       --surface: #0f172a;
-      --surface-2: #162036;
-      --surface-3: #09101f;
-      --text: #f1f5f9;
+      --surface-2: #17233b;
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --border: #263554;
+      --border: #263656;
       --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.25);
       --ok: #22c55e;
-      --ok-glow: rgba(34, 197, 94, 0.25);
-      --warn: #f59e0b;
       --err: #ef4444;
-      --err-glow: rgba(239, 68, 68, 0.25);
+      --gold: #facc15;
     }
 
     [data-theme="light"] {
       --bg: #eef2f6;
       --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --surface-3: #e2e8f0;
+      --surface-2: #e2e8f0;
       --text: #0f172a;
       --muted: #475569;
       --border: #cbd5e1;
       --accent: #0284c7;
-      --accent-glow: rgba(2, 132, 199, 0.18);
       --ok: #16a34a;
-      --ok-glow: rgba(22, 163, 74, 0.18);
-      --warn: #d97706;
       --err: #dc2626;
-      --err-glow: rgba(220, 38, 38, 0.18);
+      --gold: #ca8a04;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; user-select: none; }
 
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.55;
-      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
     }
 
     header {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding: 14px 28px;
+      padding: 12px 24px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
-    }
-
-    .logo-badge {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
-      color: #041e2e;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      font-size: 1.1rem;
-      box-shadow: 0 0 18px var(--accent-glow);
+      gap: 10px;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       color: var(--accent);
-      letter-spacing: 0.3px;
     }
 
-    .brand p {
-      margin: 0;
+    .brand span {
       font-size: 0.85rem;
       color: var(--muted);
     }
 
-    .header-actions {
+    .top-btns {
       display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    button, select, input {
-      font: inherit;
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      transition: all 0.2s ease;
+      gap: 8px;
     }
 
     button {
+      font: inherit;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
       cursor: pointer;
-      font-weight: 500;
+      font-weight: 600;
+      transition: transform 0.1s ease, filter 0.15s ease;
     }
 
-    button:hover {
-      border-color: var(--accent);
-      transform: translateY(-1px);
-    }
+    button:active { transform: scale(0.96); }
 
-    button.primary {
-      background: var(--accent);
-      color: #062538;
-      border-color: transparent;
-      font-weight: 700;
-      box-shadow: 0 4px 14px var(--accent-glow);
-    }
-
-    button.primary:hover {
-      filter: brightness(1.08);
-    }
-
-    button.success-btn {
-      background: var(--ok);
-      color: #052e16;
-      border-color: transparent;
-      font-weight: 700;
-      box-shadow: 0 4px 14px var(--ok-glow);
-    }
-
-    .container {
-      max-width: 1180px;
-      margin: 22px auto;
-      padding: 0 20px 40px;
+    .game-wrap {
+      max-width: 920px;
+      width: 100%;
+      margin: 18px auto;
+      padding: 0 16px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
-    }
-
-    /* Info / Onboarding Banner */
-    .briefing-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 22px;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
-    }
-
-    .briefing-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      gap: 12px;
-    }
-
-    .briefing-header h2 {
-      margin: 0;
-      font-size: 1.08rem;
-      color: var(--accent);
-    }
-
-    .briefing-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
       gap: 14px;
-      margin-top: 14px;
+      flex: 1;
     }
 
-    @media (max-width: 860px) {
-      .briefing-grid { grid-template-columns: 1fr; }
-    }
-
-    .concept-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 0.9rem;
-    }
-
-    .concept-box strong {
-      display: block;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-
-    .concept-box span {
-      color: var(--muted);
-    }
-
-    /* Network Topology Visualizer */
-    .topology-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .topology-title {
+    /* Quick Cheat-Sheet Bar */
+    .cheat-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
       flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .topology-title h2 {
-      margin: 0;
-      font-size: 1.05rem;
-    }
-
-    .stage-pills {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .pill {
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    .pill.active {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: var(--accent-glow);
-    }
-
-    .pill.done {
-      border-color: var(--ok);
-      color: var(--ok);
-      background: var(--ok-glow);
-    }
-
-    .network-stage {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr 1fr 1.2fr 1fr;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface-3);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 22px 16px;
-      position: relative;
-      min-height: 150px;
-    }
-
-    @media (max-width: 780px) {
-      .network-stage {
-        grid-template-columns: 1fr;
-        gap: 14px;
-      }
-      .wire { display: none; }
-    }
-
-    .node {
+      gap: 10px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px 10px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+    }
+
+    .cheat-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-safe {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--ok); display: inline-block;
+    }
+
+    .dot-bad {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--err); display: inline-block;
+    }
+
+    /* HUD */
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .hud { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .hud-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
       text-align: center;
-      z-index: 2;
-      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
 
-    .node.fw-node {
-      border-color: var(--accent);
-      box-shadow: 0 0 20px var(--accent-glow);
-    }
-
-    .node.pulse-ok {
-      border-color: var(--ok);
-      box-shadow: 0 0 24px var(--ok-glow);
-      transform: scale(1.03);
-    }
-
-    .node.pulse-err {
-      border-color: var(--err);
-      box-shadow: 0 0 24px var(--err-glow);
-      animation: shake 0.35s ease;
-    }
-
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-5px); }
-      75% { transform: translateX(5px); }
-    }
-
-    .node-icon {
-      font-size: 1.65rem;
-      margin-bottom: 4px;
-    }
-
-    .node-label {
-      font-weight: 700;
-      font-size: 0.92rem;
-    }
-
-    .node-sub {
+    .hud-label {
       font-size: 0.78rem;
       color: var(--muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      direction: ltr;
     }
 
-    .wire {
-      height: 4px;
-      background: var(--border);
-      border-radius: 4px;
+    .hud-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .hud-val.score { color: var(--accent); }
+    .hud-val.combo { color: var(--gold); }
+    .hud-val.hp { color: var(--ok); }
+
+    /* Arena */
+    .arena {
       position: relative;
-      overflow: visible;
+      height: 290px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
     }
 
-    .packet-dot {
+    .arena.shake {
+      animation: arenaShake 0.3s ease;
+      border-color: var(--err);
+    }
+
+    @keyframes arenaShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+
+    .track-line {
+      position: absolute;
+      top: 50%;
+      left: 90px;
+      right: 90px;
+      height: 4px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--border) 0,
+        var(--border) 12px,
+        transparent 12px,
+        transparent 24px
+      );
+      transform: translateY(-50%);
+      z-index: 1;
+    }
+
+    .endpoint {
+      z-index: 3;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+      width: 105px;
+    }
+
+    .endpoint.server {
+      border-color: var(--accent);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+    }
+
+    .endpoint-icon { font-size: 1.8rem; }
+    .endpoint-name { font-size: 0.82rem; font-weight: 700; margin-top: 4px; }
+
+    /* Firewall Gate in Center */
+    .fw-gate {
+      position: absolute;
+      left: 145px;
+      top: 24px;
+      bottom: 24px;
+      width: 10px;
+      border-radius: 8px;
+      background: var(--accent);
+      box-shadow: 0 0 18px var(--accent);
+      z-index: 2;
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+
+    .fw-gate.flash-ok {
+      background: var(--ok);
+      box-shadow: 0 0 28px var(--ok);
+    }
+
+    .fw-gate.flash-err {
+      background: var(--err);
+      box-shadow: 0 0 28px var(--err);
+    }
+
+    /* Moving Packet */
+    .packet {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
+      z-index: 4;
+      background: var(--surface-2);
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 10px 14px;
+      min-width: 145px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .packet-port {
       font-family: ui-monospace, monospace;
+      font-weight: 800;
+      font-size: 1.05rem;
       direction: ltr;
-      white-space: nowrap;
-      background: var(--accent);
-      color: #041e2e;
-      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .packet-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Floating Feedback Toast */
+    .feedback-banner {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      z-index: 6;
       opacity: 0;
-      pointer-events: none;
-      z-index: 5;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
     }
 
-    /* Main Workspace Grid */
-    .workspace {
-      display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 20px;
-    }
+    .feedback-banner.show { opacity: 1; }
+    .feedback-banner.ok { background: var(--ok); color: #052e16; }
+    .feedback-banner.err { background: var(--err); color: #fff; }
 
-    @media (max-width: 900px) {
-      .workspace { grid-template-columns: 1fr; }
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
+    /* Overlay Screen (Start / Game Over) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 11, 22, 0.88);
+      backdrop-filter: blur(4px);
+      z-index: 10;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 12px;
+    }
+
+    [data-theme="light"] .overlay {
+      background: rgba(241, 245, 249, 0.92);
+    }
+
+    .overlay h2 {
+      margin: 0;
+      font-size: 1.6rem;
+      color: var(--accent);
+    }
+
+    .overlay p {
+      margin: 0;
+      max-width: 460px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .play-btn {
+      background: var(--accent);
+      color: #041e2e;
+      border: none;
+      padding: 12px 32px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      border-radius: 12px;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.4);
+      margin-top: 6px;
+    }
+
+    /* Action Buttons */
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 14px;
     }
 
-    .card h3 {
-      margin: 0;
-      font-size: 1.08rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .btn-block {
+      background: var(--err);
+      color: #fff;
+      border: none;
+      padding: 18px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3);
     }
 
-    .mission-desc {
-      margin: 0;
-      font-size: 0.93rem;
-      color: var(--muted);
-      background: var(--surface-2);
-      padding: 12px 14px;
-      border-radius: 10px;
-      border-right: 4px solid var(--accent);
+    .btn-allow {
+      background: var(--ok);
+      color: #052e16;
+      border: none;
+      padding: 18px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.3);
     }
 
-    .rule-table {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .rule-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      flex-wrap: wrap;
-    }
-
-    .rule-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      direction: ltr;
-      text-align: left;
+    .key-hint {
+      display: block;
+      font-size: 0.78rem;
       font-weight: 600;
+      opacity: 0.85;
+      margin-top: 2px;
     }
-
-    .rule-hint {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 4px;
-    }
-
-    .status-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 0.9rem;
-    }
-
-    .log {
-      padding: 14px;
-      border-radius: 10px;
-      background: var(--surface-3);
-      border: 1px solid var(--border);
-      min-height: 210px;
-      max-height: 310px;
-      overflow-y: auto;
-      font-size: 0.88rem;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .log-entry {
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: var(--surface);
-      border-right: 3px solid var(--border);
-      animation: fadeIn 0.25s ease;
-    }
-
-    .log-entry.ok { border-right-color: var(--ok); }
-    .log-entry.err { border-right-color: var(--err); }
-    .log-entry.warn { border-right-color: var(--warn); }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(-4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .badge-ok { color: var(--ok); font-weight: 700; }
-    .badge-err { color: var(--err); font-weight: 700; }
-    .badge-warn { color: var(--warn); font-weight: 700; }
 
     .hidden { display: none !important; }
   </style>
@@ -489,526 +383,311 @@
 <body>
   <header>
     <div class="brand">
-      <div class="logo-badge">PL</div>
-      <div>
-        <h1>PacketLab — מעבדת חומת אש</h1>
-        <p>סימולטור הגנת רשתות וניתוח תעבורה בזמן אמת</p>
-      </div>
+      <h1>PacketLab // Firewall Defender</h1>
+      <span>הגן על השרת בזמן אמת</span>
     </div>
-    <div class="header-actions">
-      <button id="toggleBriefingBtn" type="button">מדריך מושגים מקדים</button>
-      <button id="themeBtn" type="button">החלף ערכת נושא</button>
+    <div class="top-btns">
+      <button id="soundBtn" type="button">סאונד: פעיל</button>
+      <button id="themeBtn" type="button">מצב תצוגה</button>
     </div>
   </header>
 
-  <div class="container">
-    <!-- Pre-learning Briefing -->
-    <section class="briefing-card" id="briefingCard">
-      <div class="briefing-header" id="briefingHeader">
-        <h2>לפני שמתחילים: מה זו חומת אש (Firewall) ואיך קוראים את המשימה?</h2>
-        <span style="color: var(--muted); font-size: 0.85rem;">לחץ להסתרה / הצגה</span>
+  <main class="game-wrap">
+    <!-- Simple Visual Cheat Sheet -->
+    <div class="cheat-bar">
+      <div class="cheat-item">
+        <span class="dot-safe"></span>
+        <span><strong>אשר (ALLOW):</strong> HTTPS (443), SSH (22), DNS (53)</span>
       </div>
-      <div class="briefing-grid" id="briefingContent">
-        <div class="concept-box">
-          <strong>1. מהי חבילת מידע (Packet) ופורט (Port)?</strong>
-          <span>כל תקשורת ברשת מחולקת לחבילות מידע. לכל שירות יש מספר שער (Port): למשל <b>443</b> לגלישה מאובטחת (HTTPS), <b>22</b> לניהול שרת מוצפן (SSH), לעומת <b>23 (Telnet)</b> ו-<b>21 (FTP)</b> הישנים והלא-מוצפנים.</span>
-        </div>
-        <div class="concept-box">
-          <strong>2. איך חומת האש מחליטה?</strong>
-          <span>חומת האש עומדת בין האינטרנט החיצוני לבין השרתים הפנימיים. עבור כל כלל בודקים: <b>ALLOW</b> (אפשר מעבר לשרת) או <b>DENY</b> (חסום את החבילה בשער).</span>
-        </div>
-        <div class="concept-box">
-          <strong>3. כתובת IP ומדיניות ברירת מחדל</strong>
-          <span>מלבד פורטים, חומת אש חוסמת כתובות IP של תוקפים (Source IP) וקובעת מדיניות ברירת מחדל (<b>Default Policy</b>) לכל תעבורה שלא הוגדרה במפורש.</span>
-        </div>
+      <div class="cheat-item">
+        <span class="dot-bad"></span>
+        <span><strong>חסום (BLOCK):</strong> Telnet (23), FTP (21), RDP (3389), DDoS</span>
       </div>
-    </section>
-
-    <!-- Live Animated Network Map -->
-    <section class="topology-card">
-      <div class="topology-title">
-        <h2>תרשים זרימת רשת חי (Live Packet Flow)</h2>
-        <div class="stage-pills">
-          <button class="pill active" data-stage="1" id="pill1" type="button">שלב 1: סינון פורטים</button>
-          <button class="pill" data-stage="2" id="pill2" type="button">שלב 2: חסימת תוקף IP</button>
-          <button class="pill" data-stage="3" id="pill3" type="button">שלב 3: מדיניות ברירת מחדל</button>
-        </div>
-      </div>
-
-      <div class="network-stage" id="networkStage">
-        <div class="node" id="nodeExternal">
-          <div class="node-icon">🌐</div>
-          <div class="node-label">רשת חיצונית (WAN)</div>
-          <div class="node-sub" id="extIpDisplay">0.0.0.0/0</div>
-        </div>
-
-        <div class="wire" id="wire1">
-          <div class="packet-dot" id="packetDot">TCP :443</div>
-        </div>
-
-        <div class="node fw-node" id="nodeFirewall">
-          <div class="node-icon">🛡️</div>
-          <div class="node-label">חומת אש (PacketLab FW)</div>
-          <div class="node-sub" id="fwModeDisplay">מצב: סינון פעיל</div>
-        </div>
-
-        <div class="wire" id="wire2"></div>
-
-        <div class="node" id="nodeServer">
-          <div class="node-icon">🖥️</div>
-          <div class="node-label">שרת ארגוני פנימי</div>
-          <div class="node-sub">10.0.0.15 (LAN)</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Workspace: Rules + Logs -->
-    <div class="workspace">
-      <section class="card">
-        <h3>
-          <span id="stageTitle">שלב 1 מתוך 3: הקשחת שירותים ופורטים</span>
-          <span class="mono" style="font-size: 0.85rem; color: var(--accent);" id="stageBadge">STAGE 1/3</span>
-        </h3>
-
-        <p class="mission-desc" id="stageInstructions">
-          השרת הארגוני מספק אתר מאובטח (<strong>HTTPS - 443</strong>) וניהול מרחוק מוצפן (<strong>SSH - 22</strong>).
-          האקרים סורקים כעת שירותים ישנים ולא מוצפנים: <strong>Telnet (23)</strong> ו-<strong>FTP (21)</strong>.
-          הגדר <b>ALLOW</b> לשירותים המאובטחים ו-<b>DENY</b> לפרוצים, ולאחר מכן הרץ בדיקת תעבורה!
-        </p>
-
-        <!-- STAGE 1 CONTROLS -->
-        <div class="rule-table" id="stage1Controls">
-          <div class="rule-row">
-            <div class="rule-info">
-              <span class="mono">TCP Port 443 — HTTPS</span>
-              <span class="rule-hint">גלישה מוצפנת עבור לקוחות הארגון</span>
-            </div>
-            <select id="s1_p443">
-              <option value="ALLOW">ALLOW (אפשר)</option>
-              <option value="DENY">DENY (חסום)</option>
-            </select>
-          </div>
-
-          <div class="rule-row">
-            <div class="rule-info">
-              <span class="mono">TCP Port 22 — SSH</span>
-              <span class="rule-hint">גישת ניהול מאובטחת למנהל הרשת</span>
-            </div>
-            <select id="s1_p22">
-              <option value="DENY">DENY (חסום)</option>
-              <option value="ALLOW">ALLOW (אפשר)</option>
-            </select>
-          </div>
-
-          <div class="rule-row">
-            <div class="rule-info">
-              <span class="mono">TCP Port 23 — Telnet</span>
-              <span class="rule-hint">פרוטוקול ניהול ישן — שולח סיסמאות בטקסט גלוי!</span>
-            </div>
-            <select id="s1_p23">
-              <option value="ALLOW">ALLOW (אפשר)</option>
-              <option value="DENY">DENY (חסום)</option>
-            </select>
-          </div>
-
-          <div class="rule-row">
-            <div class="rule-info">
-              <span class="mono">TCP Port 21 — FTP</span>
-              <span class="rule-hint">העברת קבצים לא מוצפנת החשופה להאזנה</span>
-            </div>
-            <select id="s1_p21">
-              <option value="ALLOW">ALLOW (אפשר)</option>
-              <option value="DENY">DENY (חסום)</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- STAGE 2 CONTROLS -->
-        <div class="rule-table hidden" id="stage2Controls">
-          <div class="rule-row">
-            <div class="rule-info">
-              <span class="mono">Source IP: 185.220.101.4</span>
-              <span class="rule-hint">כתובת חיצונית המבצעת ניסיונות פריצה חוזרים (Brute Force)</span>
-            </div>
-            <select id="s2_attacker">
-              <option value="ALLOW">ALLOW (אפשר)</option>
-              <option value="DENY">DENY (חסום IP)</option>
-            </select>
-          </div>
-
-          <div class="rule-row">
-            <div class="rule-info">
-              <span class="mono">Source IP: 82.166.40.12</span>
-              <span class="rule-hint">כתובת סניף הארגון המורשה להתחבר לשרת</span>
-            </div>
-            <select id="s2_branch">
-              <option value="DENY">DENY (חסום IP)</option>
-              <option value="ALLOW">ALLOW (אפשר)</option>
-            </select>
-          </div>
-
-          <div class="rule-row">
-            <div class="rule-info">
-              <span class="mono">ICMP Ping Flood (External)</span>
-              <span class="rule-hint">חסימת הצפת בקשות Ping חיצוניות (מניעת עומס/DDoS)</span>
-            </div>
-            <select id="s2_icmp">
-              <option value="ALLOW">ALLOW (אפשר)</option>
-              <option value="DENY">DENY (חסום)</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- STAGE 3 CONTROLS -->
-        <div class="rule-table hidden" id="stage3Controls">
-          <div class="rule-row">
-            <div class="rule-info">
-              <span class="mono">TCP Port 3389 — RDP (Remote Desktop)</span>
-              <span class="rule-hint">שולחן עבודה מרוחק — יעד נפוץ למתקפות כופרה</span>
-            </div>
-            <select id="s3_rdp">
-              <option value="ALLOW">ALLOW (אפשר)</option>
-              <option value="DENY">DENY (חסום)</option>
-            </select>
-          </div>
-
-          <div class="rule-row">
-            <div class="rule-info">
-              <span class="mono">Default Policy (כל תעבורה אחרת)</span>
-              <span class="rule-hint">כלל גורף בסוף הטבלה עבור כל פורט לא מוכר (למשל 8080, 445)</span>
-            </div>
-            <select id="s3_default">
-              <option value="ALLOW">ALLOW ALL (אפשר הכל)</option>
-              <option value="DENY">DENY ALL (חסום הכל כברירת מחדל)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="controls">
-          <button class="primary" id="runSimulationBtn" type="button">הרץ סימולציית תעבורה מלאה</button>
-          <button id="nextStageBtn" class="success-btn hidden" type="button">עבור לשלב הבא ←</button>
-          <button id="resetStageBtn" type="button">איפוס שלב</button>
-        </div>
-      </section>
-
-      <section class="card">
-        <h3>
-          <span>יומן אירועי אבטחה (Firewall IDS Log)</span>
-          <button id="clearLogBtn" type="button" style="padding: 4px 10px; font-size: 0.8rem;">נקה יומן</button>
-        </h3>
-
-        <div class="status-bar">
-          <span>התקדמות קמפיין: <strong id="campaignProgress">0 / 3 שלבים הושלמו</strong></span>
-          <span id="stageStatusBadge" class="badge-warn">ממתין לבדיקה</span>
-        </div>
-
-        <div class="log" id="logBox">
-          <div class="log-entry">
-            מערכת <strong>PacketLab FW v2.0</strong> פעילה. קרא את המדריך למעלה, הגדר את הכללים ולחץ על <b>"הרץ סימולציית תעבורה מלאה"</b>.
-          </div>
-        </div>
-      </section>
     </div>
-  </div>
+
+    <!-- HUD -->
+    <div class="hud">
+      <div class="hud-box">
+        <div class="hud-label">ניקוד</div>
+        <div class="hud-val score" id="scoreVal">0</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">רצף (Combo)</div>
+        <div class="hud-val combo" id="comboVal">x1</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">שיא אישי</div>
+        <div class="hud-val" id="bestVal">0</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">תקינות שרת</div>
+        <div class="hud-val hp" id="hpVal">100%</div>
+      </div>
+    </div>
+
+    <!-- Game Arena -->
+    <div class="arena" id="arena">
+      <div class="feedback-banner" id="feedbackBanner">מעולה!</div>
+      <div class="track-line"></div>
+
+      <!-- Server on Left (in RTL visual flow) -->
+      <div class="endpoint server">
+        <div class="endpoint-icon">🖥️</div>
+        <div class="endpoint-name">השרת שלך</div>
+      </div>
+
+      <!-- Firewall Gate -->
+      <div class="fw-gate" id="fwGate"></div>
+
+      <!-- Active Packet -->
+      <div class="packet hidden" id="packetEl">
+        <div class="packet-port" id="pktPort">HTTPS :443</div>
+        <div class="packet-desc" id="pktDesc">גלישה מאובטחת</div>
+      </div>
+
+      <!-- Internet on Right -->
+      <div class="endpoint">
+        <div class="endpoint-icon">🌐</div>
+        <div class="endpoint-name">אינטרנט</div>
+      </div>
+
+      <!-- Start / Game Over Overlay -->
+      <div class="overlay" id="overlay">
+        <h2 id="overlayTitle">מוכן להגן על הרשת?</h2>
+        <p id="overlayText">
+          חבילות מידע ינועו מהאינטרנט לעבר השרת שלך. אשר חבילות מאובטחות וחסום מתקפות ופרוטוקולים פרוצים לפני שיגיעו לשער!
+        </p>
+        <button class="play-btn" id="startBtn" type="button">התחל משחק</button>
+      </div>
+    </div>
+
+    <!-- Big Responsive Controls -->
+    <div class="action-bar">
+      <button class="btn-block" id="blockBtn" type="button">
+        🛡️ חסום חבילה (BLOCK)
+        <span class="key-hint">מקש שמאלי או A</span>
+      </button>
+      <button class="btn-allow" id="allowBtn" type="button">
+        ✅ אשר מעבר (ALLOW)
+        <span class="key-hint">מקש ימני או D</span>
+      </button>
+    </div>
+  </main>
 
   <script>
     const htmlEl = document.documentElement;
     const themeBtn = document.getElementById("themeBtn");
-    const briefingContent = document.getElementById("briefingContent");
-    const briefingHeader = document.getElementById("briefingHeader");
-    const toggleBriefingBtn = document.getElementById("toggleBriefingBtn");
-    const logBox = document.getElementById("logBox");
-    const runSimulationBtn = document.getElementById("runSimulationBtn");
-    const nextStageBtn = document.getElementById("nextStageBtn");
-    const resetStageBtn = document.getElementById("resetStageBtn");
-    const clearLogBtn = document.getElementById("clearLogBtn");
-    const stageStatusBadge = document.getElementById("stageStatusBadge");
-    const campaignProgress = document.getElementById("campaignProgress");
-    const packetDot = document.getElementById("packetDot");
-    const nodeFirewall = document.getElementById("nodeFirewall");
-    const nodeServer = document.getElementById("nodeServer");
-    const extIpDisplay = document.getElementById("extIpDisplay");
+    const soundBtn = document.getElementById("soundBtn");
+    const arena = document.getElementById("arena");
+    const fwGate = document.getElementById("fwGate");
+    const packetEl = document.getElementById("packetEl");
+    const pktPort = document.getElementById("pktPort");
+    const pktDesc = document.getElementById("pktDesc");
+    const feedbackBanner = document.getElementById("feedbackBanner");
+    const overlay = document.getElementById("overlay");
+    const overlayTitle = document.getElementById("overlayTitle");
+    const overlayText = document.getElementById("overlayText");
+    const startBtn = document.getElementById("startBtn");
+    const blockBtn = document.getElementById("blockBtn");
+    const allowBtn = document.getElementById("allowBtn");
 
-    let currentStage = 1;
-    let completedStages = { 1: false, 2: false, 3: false };
-    let isSimulating = false;
+    const scoreVal = document.getElementById("scoreVal");
+    const comboVal = document.getElementById("comboVal");
+    const bestVal = document.getElementById("bestVal");
+    const hpVal = document.getElementById("hpVal");
+
+    let bestScore = Number(localStorage.getItem("packetlab_best") || 0);
+    bestVal.textContent = bestScore;
+
+    let soundOn = true;
+    let audioCtx = null;
+
+    function playTone(freq, type = "sine", duration = 0.12) {
+      if (!soundOn) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    soundBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? "סאונד: פעיל" : "סאונד: מושתק";
+    });
 
     themeBtn.addEventListener("click", () => {
       const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
       htmlEl.setAttribute("data-theme", next);
     });
 
-    function toggleBriefing() {
-      briefingContent.classList.toggle("hidden");
+    const PACKET_TYPES = [
+      { port: "HTTPS :443", desc: "גלישת לקוחות מוצפנת", safe: true, reason: "HTTPS (443) מוצפן ולגיטימי!" },
+      { port: "SSH :22", desc: "ניהול שרת מאובטח", safe: true, reason: "SSH (22) הוא ערוץ ניהול מוצפן!" },
+      { port: "DNS :53", desc: "שאילתת כתובת דומיין", safe: true, reason: "DNS (53) חיוני לתרגום שמות מתחם!" },
+      { port: "Telnet :23", desc: "חיבור ללא הצפנה!", safe: false, reason: "Telnet (23) שולח סיסמאות בטקסט גלוי!" },
+      { port: "FTP :21", desc: "העברת קבצים פרוצה", safe: false, reason: "FTP (21) חשוף להאזנה ברשת!" },
+      { port: "RDP :3389", desc: "שולחן עבודה מרוחק", safe: false, reason: "RDP (3389) פתוח הוא יעד לכופרה!" },
+      { port: "SYN Flood", desc: "מתקפת עומס DDoS", safe: false, reason: "מתקפת DDoS חייבת להיחסם בשער!" },
+      { port: "SMB :445", desc: "סריקת שיתוף קבצים", safe: false, reason: "פורט 445 חיצוני משמש להפצת נוזקות!" }
+    ];
+
+    let running = false;
+    let score = 0;
+    let combo = 1;
+    let hp = 100;
+    let currentPacket = null;
+    let packetX = 0;
+    let speed = 2.6;
+    let animFrame = null;
+    let bannerTimer = null;
+
+    function showBanner(text, isOk) {
+      clearTimeout(bannerTimer);
+      feedbackBanner.textContent = text;
+      feedbackBanner.className = `feedback-banner show ${isOk ? "ok" : "err"}`;
+      bannerTimer = setTimeout(() => {
+        feedbackBanner.classList.remove("show");
+      }, 1300);
     }
-    briefingHeader.addEventListener("click", toggleBriefing);
-    toggleBriefingBtn.addEventListener("click", toggleBriefing);
 
-    clearLogBtn.addEventListener("click", () => {
-      logBox.innerHTML = "";
-    });
-
-    function addLog(html, type = "") {
-      const div = document.createElement("div");
-      div.className = `log-entry ${type}`;
-      const time = new Date().toLocaleTimeString("he-IL", { hour12: false });
-      div.innerHTML = `<span class="mono" style="font-size:0.76rem; color:var(--muted);">[${time}]</span> ${html}`;
-      logBox.prepend(div);
+    function flashGate(isOk) {
+      fwGate.classList.remove("flash-ok", "flash-err");
+      void fwGate.offsetWidth;
+      fwGate.classList.add(isOk ? "flash-ok" : "flash-err");
+      setTimeout(() => fwGate.classList.remove("flash-ok", "flash-err"), 250);
     }
 
-    function updateProgressUI() {
-      const count = Object.values(completedStages).filter(Boolean).length;
-      campaignProgress.textContent = `${count} / 3 שלבים הושלמו`;
-      [1, 2, 3].forEach((num) => {
-        const pill = document.getElementById(`pill${num}`);
-        pill.classList.remove("active", "done");
-        if (completedStages[num]) pill.classList.add("done");
-        if (num === currentStage) pill.classList.add("active");
-      });
-    }
+    function updateHUD() {
+      scoreVal.textContent = score;
+      comboVal.textContent = `x${combo}`;
+      hpVal.textContent = `${hp}%`;
+      hpVal.style.color = hp > 50 ? "var(--ok)" : hp > 25 ? "var(--gold)" : "var(--err)";
 
-    function switchStage(stageNum) {
-      if (isSimulating) return;
-      currentStage = stageNum;
-      nextStageBtn.classList.add("hidden");
-
-      document.getElementById("stage1Controls").classList.toggle("hidden", stageNum !== 1);
-      document.getElementById("stage2Controls").classList.toggle("hidden", stageNum !== 2);
-      document.getElementById("stage3Controls").classList.toggle("hidden", stageNum !== 3);
-
-      document.getElementById("stageBadge").textContent = `STAGE ${stageNum}/3`;
-
-      if (stageNum === 1) {
-        document.getElementById("stageTitle").textContent = "שלב 1 מתוך 3: הקשחת שירותים ופורטים";
-        document.getElementById("stageInstructions").innerHTML =
-          "השרת הארגוני מספק אתר מאובטח (<strong>HTTPS - 443</strong>) וניהול מרחוק מוצפן (<strong>SSH - 22</strong>). האקרים סורקים כעת שירותים ישנים ולא מוצפנים: <strong>Telnet (23)</strong> ו-<strong>FTP (21)</strong>. הגדר <b>ALLOW</b> לשירותים המאובטחים ו-<b>DENY</b> לפרוצים, ולאחר מכן הרץ בדיקת תעבורה!";
-        extIpDisplay.textContent = "0.0.0.0/0 (Ports Scan)";
-      } else if (stageNum === 2) {
-        document.getElementById("stageTitle").textContent = "שלב 2 מתוך 3: זיהוי וחסימת כתובת תוקף";
-        document.getElementById("stageInstructions").innerHTML =
-          "מערכת הניטור זיהתה מתקפת סיסמאות מכתובת <strong>185.220.101.4</strong> וגם הצפת בקשות <strong>ICMP Ping</strong>. במקביל, סניף הארגון מכתובת <strong>82.166.40.12</strong> חייב להמשיך לעבוד. חסום את התוקף ואת ההצפה, ואפשר גישה לסניף!";
-        extIpDisplay.textContent = "185.220.101.4 vs 82.166.40.12";
-      } else if (stageNum === 3) {
-        document.getElementById("stageTitle").textContent = "שלב 3 מתוך 3: חסימת RDP ומדיניות ברירת מחדל";
-        document.getElementById("stageInstructions").innerHTML =
-          "לסיום הקשחת הרשת: חסום גישה חיצונית לשולחן עבודה מרוחק (<strong>RDP - 3389</strong>) והגדר <strong>Default Policy = DENY ALL</strong> כדי שכל פורט לא מורשה (כגון 445 SMB או 8080) ייחסם אוטומטית.";
-        extIpDisplay.textContent = "Zero-Trust Policy";
+      if (score > bestScore) {
+        bestScore = score;
+        bestVal.textContent = bestScore;
+        localStorage.setItem("packetlab_best", bestScore);
       }
+    }
 
-      if (completedStages[stageNum]) {
-        stageStatusBadge.textContent = "הושלם בהצלחה";
-        stageStatusBadge.className = "badge-ok";
-        if (stageNum < 3) nextStageBtn.classList.remove("hidden");
+    function spawnPacket() {
+      const item = PACKET_TYPES[Math.floor(Math.random() * PACKET_TYPES.length)];
+      currentPacket = item;
+      pktPort.textContent = item.port;
+      pktDesc.textContent = item.desc;
+
+      const arenaWidth = arena.clientWidth;
+      packetX = arenaWidth - 260;
+      packetEl.style.left = `${packetX}px`;
+      packetEl.classList.remove("hidden");
+    }
+
+    function gameOver() {
+      running = false;
+      cancelAnimationFrame(animFrame);
+      packetEl.classList.add("hidden");
+      overlayTitle.textContent = "השרת נפרץ! (Game Over)";
+      overlayText.textContent = `צברת ${score} נקודות (שיא: ${bestScore}). לחץ כדי לשחק שוב ולשפר את השיא!`;
+      startBtn.textContent = "שחק שוב";
+      overlay.classList.remove("hidden");
+      playTone(150, "sawtooth", 0.35);
+    }
+
+    function handleDecision(userAllowed) {
+      if (!running || !currentPacket) return;
+
+      const isCorrect = userAllowed === currentPacket.safe;
+
+      if (isCorrect) {
+        score += 10 * combo;
+        combo = Math.min(combo + 1, 8);
+        speed = Math.min(speed + 0.14, 7.2);
+        flashGate(true);
+        showBanner(
+          userAllowed ? `עבר בהצלחה! (+${10 * (combo - 1)})` : `נחסם בזמן! (+${10 * (combo - 1)})`,
+          true
+        );
+        playTone(userAllowed ? 620 : 480, "triangle", 0.12);
       } else {
-        stageStatusBadge.textContent = "ממתין לבדיקה";
-        stageStatusBadge.className = "badge-warn";
+        combo = 1;
+        hp = Math.max(0, hp - 20);
+        flashGate(false);
+        arena.classList.remove("shake");
+        void arena.offsetWidth;
+        arena.classList.add("shake");
+        showBanner(`טעות! ${currentPacket.reason}`, false);
+        playTone(190, "sawtooth", 0.22);
       }
 
-      updateProgressUI();
-    }
+      updateHUD();
 
-    document.querySelectorAll(".pill").forEach((btn) => {
-      btn.addEventListener("click", () => switchStage(Number(btn.dataset.stage)));
-    });
-
-    nextStageBtn.addEventListener("click", () => {
-      if (currentStage < 3) switchStage(currentStage + 1);
-    });
-
-    function animatePacket(label, passed) {
-      return new Promise((resolve) => {
-        packetDot.textContent = label;
-        packetDot.style.background = "var(--accent)";
-        packetDot.style.color = "#041e2e";
-        packetDot.style.boxShadow = "0 0 12px var(--accent)";
-        packetDot.style.opacity = "1";
-        packetDot.style.right = "0%";
-
-        nodeFirewall.classList.remove("pulse-ok", "pulse-err");
-        nodeServer.classList.remove("pulse-ok", "pulse-err");
-
-        setTimeout(() => {
-          // Reach Firewall
-          packetDot.style.transition = "right 0.45s ease-in-out";
-          packetDot.style.right = "95%";
-        }, 40);
-
-        setTimeout(() => {
-          if (passed) {
-            packetDot.style.background = "var(--ok)";
-            packetDot.style.boxShadow = "0 0 16px var(--ok)";
-            nodeFirewall.classList.add("pulse-ok");
-            packetDot.style.right = "215%";
-          } else {
-            packetDot.style.background = "var(--err)";
-            packetDot.style.color = "#fff";
-            packetDot.style.boxShadow = "0 0 18px var(--err)";
-            nodeFirewall.classList.add("pulse-err");
-          }
-        }, 520);
-
-        setTimeout(() => {
-          if (passed) {
-            nodeServer.classList.add("pulse-ok");
-          }
-          packetDot.style.opacity = "0";
-          packetDot.style.transition = "none";
-          resolve();
-        }, 980);
-      });
-    }
-
-    async function runStageTests() {
-      if (isSimulating) return;
-      isSimulating = true;
-      runSimulationBtn.disabled = true;
-      stageStatusBadge.textContent = "מריץ בדיקת חבילות...";
-      stageStatusBadge.className = "badge-warn";
-
-      let tests = [];
-
-      if (currentStage === 1) {
-        const p443 = document.getElementById("s1_p443").value;
-        const p22 = document.getElementById("s1_p22").value;
-        const p23 = document.getElementById("s1_p23").value;
-        const p21 = document.getElementById("s1_p21").value;
-
-        tests = [
-          {
-            label: "TCP :443",
-            action: p443,
-            expected: "ALLOW",
-            okMsg: "<span class='badge-ok'>[PASS]</span> תעבורת HTTPS (443) אושרה והגיעה לשרת.",
-            errMsg: "<span class='badge-err'>[FAIL]</span> חסמת את פורט 443 — לקוחות לא יכולים לגלוש לאתר!"
-          },
-          {
-            label: "TCP :22",
-            action: p22,
-            expected: "ALLOW",
-            okMsg: "<span class='badge-ok'>[PASS]</span> גישת ניהול SSH (22) מוצפנת אושרה בהצלחה.",
-            errMsg: "<span class='badge-err'>[FAIL]</span> פורט 22 (SSH) חסום — מנהל הרשת ננעל מחוץ לשרת."
-          },
-          {
-            label: "TCP :23",
-            action: p23,
-            expected: "DENY",
-            okMsg: "<span class='badge-ok'>[BLOCKED]</span> ניסיון התחברות Telnet (23) לא מוצפן נחסם בשער.",
-            errMsg: "<span class='badge-err'>[ALERT]</span> פורט 23 (Telnet) פתוח! תוקף יירט סיסמאות בטקסט גלוי."
-          },
-          {
-            label: "TCP :21",
-            action: p21,
-            expected: "DENY",
-            okMsg: "<span class='badge-ok'>[BLOCKED]</span> תעבורת FTP (21) לא מאובטחת נחסמה כנדרש.",
-            errMsg: "<span class='badge-err'>[ALERT]</span> פורט 21 (FTP) פתוח ומסכן את קבצי השרת."
-          }
-        ];
-      } else if (currentStage === 2) {
-        const att = document.getElementById("s2_attacker").value;
-        const br = document.getElementById("s2_branch").value;
-        const icmp = document.getElementById("s2_icmp").value;
-
-        tests = [
-          {
-            label: "185.220.101.4",
-            action: att,
-            expected: "DENY",
-            okMsg: "<span class='badge-ok'>[DROP]</span> כתובת התוקף 185.220.101.4 נחסמה מיידית בחומת האש.",
-            errMsg: "<span class='badge-err'>[BREACH]</span> התוקף 185.220.101.4 עדיין מצליח לשלוח בקשות פריצה לשרת!"
-          },
-          {
-            label: "82.166.40.12",
-            action: br,
-            expected: "ALLOW",
-            okMsg: "<span class='badge-ok'>[PASS]</span> סניף הארגון (82.166.40.12) מחובר ועובד תקין.",
-            errMsg: "<span class='badge-err'>[FAIL]</span> חסמת בטעות את סניף הארגון המורשה!"
-          },
-          {
-            label: "ICMP Flood",
-            action: icmp,
-            expected: "DENY",
-            okMsg: "<span class='badge-ok'>[BLOCKED]</span> הצפת ICMP Ping נבלמה לפני שהעמיסה על השרת.",
-            errMsg: "<span class='badge-err'>[WARN]</span> השרת חשוף להצפת Ping חיצונית — שנה ל-DENY."
-          }
-        ];
-      } else if (currentStage === 3) {
-        const rdp = document.getElementById("s3_rdp").value;
-        const defPol = document.getElementById("s3_default").value;
-
-        tests = [
-          {
-            label: "TCP :3389 RDP",
-            action: rdp,
-            expected: "DENY",
-            okMsg: "<span class='badge-ok'>[BLOCKED]</span> גישת RDP (3389) חיצונית נחסמה — מניעת מתקפת כופרה.",
-            errMsg: "<span class='badge-err'>[CRITICAL]</span> פורט RDP (3389) פתוח לאינטרנט! חובה לחסום."
-          },
-          {
-            label: "TCP :445 (Unknown)",
-            action: defPol,
-            expected: "DENY",
-            okMsg: "<span class='badge-ok'>[DEFAULT DENY]</span> פורט לא מורשה (445) נחסם אוטומטית בזכות מדיניות ברירת המחדל.",
-            errMsg: "<span class='badge-err'>[EXPOSED]</span> מדיניות ברירת המחדל מאפשרת מעבר לפורטים לא מוכרים! שנה ל-DENY ALL."
-          }
-        ];
-      }
-
-      let allPassed = true;
-
-      for (const t of tests) {
-        const packetAllowed = t.action === "ALLOW";
-        await animatePacket(t.label, packetAllowed);
-
-        if (t.action === t.expected) {
-          addLog(t.okMsg, "ok");
-        } else {
-          allPassed = false;
-          addLog(t.errMsg, "err");
-        }
-      }
-
-      if (allPassed) {
-        completedStages[currentStage] = true;
-        stageStatusBadge.textContent = "השלב הושלם בהצלחה!";
-        stageStatusBadge.className = "badge-ok";
-        if (currentStage < 3) {
-          nextStageBtn.classList.remove("hidden");
-          addLog(`<strong>כל הכבוד!</strong> שלב ${currentStage} עבר בהצלחה. לחץ על <b>"עבור לשלב הבא"</b>.`, "ok");
-        } else {
-          addLog("<strong>ניצחון מלא!</strong> השלמת את כל 3 שלבי הקשחת חומת האש בהצלחה.", "ok");
-        }
+      if (hp <= 0) {
+        gameOver();
       } else {
-        completedStages[currentStage] = false;
-        stageStatusBadge.textContent = "נמצאו שגיאות — תקן והרץ שוב";
-        stageStatusBadge.className = "badge-err";
+        spawnPacket();
       }
-
-      updateProgressUI();
-      isSimulating = false;
-      runSimulationBtn.disabled = false;
     }
 
-    runSimulationBtn.addEventListener("click", runStageTests);
+    function loop() {
+      if (!running) return;
 
-    resetStageBtn.addEventListener("click", () => {
-      if (isSimulating) return;
-      completedStages[currentStage] = false;
-      nextStageBtn.classList.add("hidden");
-      if (currentStage === 1) {
-        document.getElementById("s1_p443").value = "ALLOW";
-        document.getElementById("s1_p22").value = "DENY";
-        document.getElementById("s1_p23").value = "ALLOW";
-        document.getElementById("s1_p21").value = "ALLOW";
-      } else if (currentStage === 2) {
-        document.getElementById("s2_attacker").value = "ALLOW";
-        document.getElementById("s2_branch").value = "DENY";
-        document.getElementById("s2_icmp").value = "ALLOW";
-      } else if (currentStage === 3) {
-        document.getElementById("s3_rdp").value = "ALLOW";
-        document.getElementById("s3_default").value = "ALLOW";
+      packetX -= speed;
+      packetEl.style.left = `${packetX}px`;
+
+      // Reached firewall gate without decision
+      if (packetX <= 155) {
+        combo = 1;
+        hp = Math.max(0, hp - 20);
+        flashGate(false);
+        arena.classList.remove("shake");
+        void arena.offsetWidth;
+        arena.classList.add("shake");
+        showBanner(`החמצת חבילה! ${currentPacket.reason}`, false);
+        playTone(180, "sawtooth", 0.22);
+        updateHUD();
+
+        if (hp <= 0) {
+          gameOver();
+          return;
+        }
+        spawnPacket();
       }
-      switchStage(currentStage);
-      addLog(`שלב ${currentStage} אופס לברירת המחדל.`, "warn");
+
+      animFrame = requestAnimationFrame(loop);
+    }
+
+    function startGame() {
+      score = 0;
+      combo = 1;
+      hp = 100;
+      speed = 2.6;
+      running = true;
+      overlay.classList.add("hidden");
+      updateHUD();
+      spawnPacket();
+      playTone(520, "sine", 0.15);
+      cancelAnimationFrame(animFrame);
+      animFrame = requestAnimationFrame(loop);
+    }
+
+    startBtn.addEventListener("click", startGame);
+    allowBtn.addEventListener("click", () => handleDecision(true));
+    blockBtn.addEventListener("click", () => handleDecision(false));
+
+    window.addEventListener("keydown", (e) => {
+      if (!running) return;
+      if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") {
+        handleDecision(true);
+      } else if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") {
+        handleDecision(false);
+      }
     });
   </script>
 </body>
