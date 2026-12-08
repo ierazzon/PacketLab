@@ -3,31 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PacketLab — הגדרת חומת אש והגנת שרת</title>
+  <title>PacketLab // CYBER FIREWALL SIMULATOR</title>
   <style>
     :root {
-      --bg: #070d19;
-      --surface: #0f172a;
-      --surface-2: #162238;
-      --text: #f8fafc;
+      --bg: #030712;
+      --grid-line: rgba(56, 189, 248, 0.06);
+      --surface: rgba(11, 19, 36, 0.92);
+      --surface-2: rgba(17, 29, 54, 0.9);
+      --text: #f1f5f9;
       --muted: #94a3b8;
-      --border: #273756;
+      --border: rgba(56, 189, 248, 0.28);
       --accent: #38bdf8;
-      --ok: #22c55e;
-      --err: #ef4444;
+      --accent-glow: rgba(56, 189, 248, 0.45);
+      --ok: #10b981;
+      --ok-glow: rgba(16, 185, 129, 0.45);
+      --err: #f43f5e;
+      --err-glow: rgba(244, 63, 94, 0.5);
       --warn: #f59e0b;
     }
 
     [data-theme="light"] {
-      --bg: #eef2f6;
-      --surface: #ffffff;
+      --bg: #e8eff7;
+      --grid-line: rgba(2, 132, 199, 0.08);
+      --surface: rgba(255, 255, 255, 0.95);
       --surface-2: #f1f5f9;
       --text: #0f172a;
       --muted: #475569;
-      --border: #cbd5e1;
+      --border: rgba(2, 132, 199, 0.3);
       --accent: #0284c7;
-      --ok: #16a34a;
-      --err: #dc2626;
+      --accent-glow: rgba(2, 132, 199, 0.25);
+      --ok: #059669;
+      --ok-glow: rgba(5, 150, 105, 0.25);
+      --err: #e11d48;
+      --err-glow: rgba(225, 29, 72, 0.25);
       --warn: #d97706;
     }
 
@@ -36,91 +44,194 @@
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 32px 32px;
       color: var(--text);
       line-height: 1.5;
+      min-height: 100vh;
     }
 
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 24px;
+      padding: 14px 26px;
       background: var(--surface);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
       gap: 12px;
       flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .shield-emblem {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--accent);
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.25), transparent);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      box-shadow: 0 0 16px var(--accent-glow);
     }
 
     .brand h1 {
       margin: 0;
       font-size: 1.25rem;
+      letter-spacing: 0.5px;
       color: var(--accent);
+      text-shadow: 0 0 14px var(--accent-glow);
     }
 
     .brand p {
       margin: 2px 0 0;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
     }
 
     button, select {
       font: inherit;
-      padding: 8px 14px;
+      padding: 8px 15px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
       cursor: pointer;
       font-weight: 600;
+      transition: all 0.18s ease;
+    }
+
+    button:hover, select:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
     }
 
     button.primary {
-      background: var(--accent);
-      color: #041e2e;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #031524;
       border-color: transparent;
-      font-weight: 700;
+      font-weight: 800;
+      box-shadow: 0 0 18px var(--accent-glow);
     }
 
     button.ok-btn {
-      background: var(--ok);
-      color: #052e16;
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #022c22;
       border-color: transparent;
-      font-weight: 700;
+      font-weight: 800;
+      box-shadow: 0 0 14px var(--ok-glow);
     }
 
     button.err-btn {
-      background: var(--err);
+      background: linear-gradient(135deg, #be123c, #f43f5e);
       color: #fff;
       border-color: transparent;
-      font-weight: 700;
+      font-weight: 800;
+      box-shadow: 0 0 14px var(--err-glow);
     }
 
     .wrap {
-      max-width: 960px;
-      margin: 20px auto;
-      padding: 0 16px 36px;
+      max-width: 1000px;
+      margin: 22px auto;
+      padding: 0 16px 40px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
+    }
+
+    /* Company Mission Selector */
+    .levels-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 700px) {
+      .levels-bar { grid-template-columns: 1fr; }
+    }
+
+    .lvl-tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      text-align: right;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lvl-tab.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 18px var(--accent-glow);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), var(--surface));
+    }
+
+    .lvl-tab.completed::after {
+      content: "SECURED";
+      position: absolute;
+      top: 4px;
+      left: 8px;
+      font-size: 0.62rem;
+      font-family: ui-monospace, monospace;
+      color: var(--ok);
+      letter-spacing: 1px;
     }
 
     .card {
       background: var(--surface);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
     }
 
     .card h2 {
-      margin: 0 0 8px;
-      font-size: 1.1rem;
+      margin: 0;
+      font-size: 1.18rem;
+      color: var(--text);
+    }
+
+    .sys-tag {
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      direction: ltr;
     }
 
     .sub {
-      margin: 0 0 16px;
+      margin: 0 0 18px;
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 0.93rem;
     }
 
     .rules-list {
@@ -134,8 +245,8 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding: 12px 14px;
-      border-radius: 10px;
+      padding: 12px 16px;
+      border-radius: 11px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       flex-wrap: wrap;
@@ -147,7 +258,7 @@
     }
 
     .mono {
-      font-family: ui-monospace, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       direction: ltr;
       display: inline-block;
     }
@@ -162,86 +273,243 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 16px;
+      margin-top: 18px;
       gap: 12px;
       flex-wrap: wrap;
     }
 
-    /* Live Stage */
-    .hud {
-      display: flex;
-      justify-content: space-between;
+    /* Cyber HUD */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-      font-size: 0.95rem;
-      font-weight: 700;
+      margin-bottom: 16px;
     }
 
-    .lane {
-      position: relative;
-      height: 170px;
+    @media (max-width: 620px) {
+      .hud-grid { grid-template-columns: 1fr; }
+    }
+
+    .hud-panel {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 11px;
+      padding: 10px 14px;
+    }
+
+    .hud-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .hud-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .hp-bar-bg {
+      height: 8px;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .hp-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #059669, #34d399);
+      box-shadow: 0 0 10px var(--ok-glow);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    /* Cyber Arena */
+    .lane {
+      position: relative;
+      height: 210px;
+      background:
+        radial-gradient(circle at 165px 50%, rgba(56, 189, 248, 0.14), transparent 45%),
+        var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 20px;
+      padding: 0 22px;
       overflow: hidden;
+    }
+
+    .lane.hit-ok {
+      border-color: var(--ok);
+      box-shadow: inset 0 0 28px var(--ok-glow);
+    }
+
+    .lane.hit-err {
+      border-color: var(--err);
+      box-shadow: inset 0 0 32px var(--err-glow);
+      animation: laneShake 0.32s ease;
+    }
+
+    @keyframes laneShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Data Conduit */
+    .conduit {
+      position: absolute;
+      top: 50%;
+      left: 115px;
+      right: 115px;
+      height: 6px;
+      transform: translateY(-50%);
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(56, 189, 248, 0.35) 0,
+        rgba(56, 189, 248, 0.35) 14px,
+        transparent 14px,
+        transparent 26px
+      );
+      animation: flowLines 1.2s linear infinite;
+      z-index: 1;
+    }
+
+    @keyframes flowLines {
+      from { background-position: 40px 0; }
+      to { background-position: 0 0; }
     }
 
     .endpoint {
       z-index: 3;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 12px;
+      padding: 12px 10px;
       text-align: center;
-      width: 105px;
-      font-size: 0.82rem;
+      width: 115px;
+      font-size: 0.84rem;
       font-weight: 700;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
     }
 
+    .endpoint.server-box {
+      border-color: var(--accent);
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    .endpoint-icon {
+      font-size: 1.65rem;
+      margin-bottom: 4px;
+    }
+
+    /* Laser Firewall Barrier */
     .fw-wall {
       position: absolute;
-      left: 140px;
-      top: 18px;
-      bottom: 18px;
-      width: 8px;
-      border-radius: 6px;
-      background: var(--accent);
-      z-index: 2;
+      left: 162px;
+      top: 16px;
+      bottom: 16px;
+      width: 10px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, transparent, var(--accent), #fff, var(--accent), transparent);
+      box-shadow: 0 0 22px var(--accent), 0 0 40px var(--accent-glow);
+      z-index: 3;
+      animation: laserPulse 1.8s ease-in-out infinite;
     }
 
+    @keyframes laserPulse {
+      0%, 100% { opacity: 0.85; transform: scaleX(1); }
+      50% { opacity: 1; transform: scaleX(1.25); }
+    }
+
+    .fw-tag {
+      position: absolute;
+      left: 132px;
+      top: 10px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.68rem;
+      color: var(--accent);
+      letter-spacing: 1px;
+      z-index: 4;
+    }
+
+    /* Cyber Data Packet */
     .pkt {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      z-index: 4;
+      z-index: 5;
       background: var(--surface);
       border: 2px solid var(--accent);
       border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.85rem;
-      font-weight: 700;
+      padding: 8px 14px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.88rem;
+      font-weight: 800;
+      direction: ltr;
       white-space: nowrap;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    .pkt::before {
+      content: "◀ PACKET";
+      display: block;
+      font-size: 0.62rem;
+      color: var(--accent);
+      letter-spacing: 1px;
+      margin-bottom: 2px;
+    }
+
+    /* Impact Burst */
+    .burst {
+      position: absolute;
+      left: 145px;
+      top: 50%;
+      transform: translateY(-50%) scale(0.5);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: ui-monospace, monospace;
+      font-weight: 900;
+      font-size: 0.82rem;
+      z-index: 6;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .burst.show-ok {
+      background: var(--ok);
+      color: #022c22;
+      box-shadow: 0 0 24px var(--ok);
+      animation: burstPop 0.55s ease forwards;
+    }
+
+    .burst.show-err {
+      background: var(--err);
+      color: #fff;
+      box-shadow: 0 0 24px var(--err);
+      animation: burstPop 0.55s ease forwards;
+    }
+
+    @keyframes burstPop {
+      0% { opacity: 1; transform: translateY(-50%) scale(0.7); }
+      60% { opacity: 1; transform: translateY(-75%) scale(1.15); }
+      100% { opacity: 0; transform: translateY(-95%) scale(1); }
     }
 
     .status-box {
       margin-top: 14px;
-      padding: 12px 14px;
+      padding: 13px 16px;
       border-radius: 10px;
       background: var(--surface-2);
       border-right: 4px solid var(--accent);
-      font-size: 0.92rem;
+      font-size: 0.93rem;
     }
 
     .manual-override {
       display: flex;
       gap: 10px;
-      margin-top: 12px;
+      margin-top: 14px;
       flex-wrap: wrap;
     }
 
@@ -254,240 +522,407 @@
 <body>
   <header>
     <div class="brand">
-      <h1>PacketLab</h1>
-      <p>שלב 1: הגדרת חומת אש ← שלב 2: הגנה על השרת מפני תעבורה נכנסת</p>
+      <div class="shield-emblem">🛡️</div>
+      <div>
+        <h1>PacketLab // CYBER FIREWALL</h1>
+        <p>מערכת הגנת רשתות — הגדרת חוקים, יירוט תעבורה עוינת והתקדמות בין חברות</p>
+      </div>
     </div>
-    <button id="themeBtn" type="button">מצב בהיר / כהה</button>
+    <button id="themeBtn" type="button">מצב תצוגה</button>
   </header>
 
   <main class="wrap">
-    <!-- STEP 1: CONFIGURE FIREWALL FIRST -->
+    <!-- Company Missions -->
+    <div class="levels-bar">
+      <button class="lvl-tab active" id="tab1" type="button">
+        <span><strong>שלב 1:</strong> קפה פדואל</span>
+        <span class="warn">יעד: 60 נק'</span>
+      </button>
+      <button class="lvl-tab" id="tab2" type="button">
+        <span><strong>שלב 2:</strong> סטודיו אי שם</span>
+        <span class="warn">יעד: 120 נק'</span>
+      </button>
+      <button class="lvl-tab" id="tab3" type="button">
+        <span><strong>שלב 3:</strong> שרתי יעדים</span>
+        <span class="warn">יעד: 180 נק'</span>
+      </button>
+    </div>
+
+    <!-- Step 1: Firewall Configuration -->
     <section class="card" id="setupCard">
-      <h2>שלב 1: הגדר את חוקי חומת האש לפני תחילת המשחק</h2>
-      <p class="sub">
-        חומת האש עומדת בכניסה לשרת ומסננת תעבורה שמגיעה <strong>מהאינטרנט לעבר השרת</strong>.
-        אל תחסום הכול: אשר שירותים חיוניים ומאובטחים, וחסום שירותים לא מוצפנים או מסוכנים.
-      </p>
-
-      <div class="rules-list">
-        <div class="rule-item">
-          <div>
-            <div class="rule-title">גלישה מאובטחת לאתר — <span class="mono">HTTPS :443</span></div>
-            <div class="rule-desc">תעבורת לקוחות מוצפנת. חסימה תמנע גישה לאתר.</div>
-          </div>
-          <select id="rule443">
-            <option value="DENY">DENY (חסום)</option>
-            <option value="ALLOW">ALLOW (אפשר)</option>
-          </select>
-        </div>
-
-        <div class="rule-item">
-          <div>
-            <div class="rule-title">ניהול שרת מוצפן — <span class="mono">SSH :22</span></div>
-            <div class="rule-desc">חיבור ניהול מאובטח למנהל המערכת.</div>
-          </div>
-          <select id="rule22">
-            <option value="DENY">DENY (חסום)</option>
-            <option value="ALLOW">ALLOW (אפשר)</option>
-          </select>
-        </div>
-
-        <div class="rule-item">
-          <div>
-            <div class="rule-title">חיבור מרוחק ישן — <span class="mono">Telnet :23</span></div>
-            <div class="rule-desc">שולח נתונים וסיסמאות ללא הצפנה — חשוף להאזנה.</div>
-          </div>
-          <select id="rule23">
-            <option value="ALLOW">ALLOW (אפשר)</option>
-            <option value="DENY">DENY (חסום)</option>
-          </select>
-        </div>
-
-        <div class="rule-item">
-          <div>
-            <div class="rule-title">העברת קבצים פרוצה — <span class="mono">FTP :21</span></div>
-            <div class="rule-desc">פרוטוקול ישן ולא מוצפן להעברת קבצים.</div>
-          </div>
-          <select id="rule21">
-            <option value="ALLOW">ALLOW (אפשר)</option>
-            <option value="DENY">DENY (חסום)</option>
-          </select>
-        </div>
-
-        <div class="rule-item">
-          <div>
-            <div class="rule-title">שולחן עבודה מרוחק — <span class="mono">RDP :3389</span></div>
-            <div class="rule-desc">פתוח לאינטרנט מהווה מטרה נפוצה למתקפות חיצוניות.</div>
-          </div>
-          <select id="rule3389">
-            <option value="ALLOW">ALLOW (אפשר)</option>
-            <option value="DENY">DENY (חסום)</option>
-          </select>
-        </div>
+      <div class="card-top">
+        <h2 id="companyTitle">שלב 1 — קפה פדואל (קצב רגוע)</h2>
+        <span class="sys-tag" id="policyTag">FIREWALL POLICY // LEVEL 1</span>
       </div>
+      <p class="sub" id="companyDesc"></p>
+
+      <div class="rules-list" id="rulesContainer"></div>
 
       <div class="footer-bar">
-        <span class="sub" style="margin:0;">טיפ: 443 ו-22 מומלץ לאפשר; 23, 21 ו-3389 מומלץ לחסום.</span>
-        <button class="primary" id="startSimBtn" type="button">שמור הגדרות והתחל מבחן תעבורה</button>
+        <span class="sub" style="margin:0;" id="goalHint"></span>
+        <button class="primary" id="startWaveBtn" type="button">הפעל חומת אש והתחל גל</button>
       </div>
     </section>
 
-    <!-- STEP 2: SLOW, CLEAR INBOUND PACKET SIMULATION -->
+    <!-- Step 2: Live Cyber Defense -->
     <section class="card hidden" id="simCard">
-      <h2>שלב 2: מעקב אחר חבילות נכנסות (מהאינטרנט לשרת)</h2>
+      <div class="card-top">
+        <h2 id="simCompanyTitle">תעבורה נכנסת — קפה פדואל</h2>
+        <span class="sys-tag">INBOUND MONITOR // ACTIVE</span>
+      </div>
 
-      <div class="hud">
-        <span>נקודות: <span id="scoreTxt" class="ok">0</span></span>
-        <span>חבילה: <span id="roundTxt">1 / 8</span></span>
-        <span>תקינות שרת: <span id="hpTxt" class="ok">100%</span></span>
+      <div class="hud-grid">
+        <div class="hud-panel">
+          <div class="hud-label">ניקוד שלב</div>
+          <div class="hud-value"><span id="scoreTxt" class="ok">0</span> / <span id="targetTxt">60</span></div>
+        </div>
+        <div class="hud-panel">
+          <div class="hud-label">מהירות תעבורה</div>
+          <div class="hud-value"><span id="speedTxt" class="warn">x1.0</span></div>
+        </div>
+        <div class="hud-panel">
+          <div class="hud-label">תקינות שרת (<span id="hpTxt">100%</span>)</div>
+          <div class="hp-bar-bg">
+            <div class="hp-bar-fill" id="hpFill"></div>
+          </div>
+        </div>
       </div>
 
       <div class="lane" id="lane">
-        <div class="endpoint">🖥️ השרת<br><span class="mono" style="font-size:0.72rem; color:var(--muted);">10.0.0.15</span></div>
+        <div class="conduit"></div>
+        <div class="endpoint server-box">
+          <div class="endpoint-icon">🖥️</div>
+          <div>שרת החברה</div>
+          <div class="mono" id="serverIpTxt" style="font-size:0.72rem; color:var(--accent);">10.0.1.10</div>
+        </div>
+
+        <div class="fw-tag">FIREWALL</div>
         <div class="fw-wall"></div>
+        <div class="burst" id="burstBadge">DROP</div>
         <div class="pkt hidden" id="pktBox"></div>
-        <div class="endpoint">🌐 אינטרנט<br><span class="mono" style="font-size:0.72rem; color:var(--muted);">תעבורה נכנסת</span></div>
+
+        <div class="endpoint">
+          <div class="endpoint-icon">🌐</div>
+          <div>אינטרנט</div>
+          <div class="mono" style="font-size:0.72rem; color:var(--muted);">WAN INBOUND</div>
+        </div>
       </div>
 
       <div class="manual-override">
-        <button class="ok-btn" id="overrideAllowBtn" type="button">אשר חבילה נוכחית ידנית</button>
-        <button class="err-btn" id="overrideBlockBtn" type="button">חסום חבילה נוכחית ידנית</button>
-        <button id="backSetupBtn" type="button">חזור לשנות חוקים</button>
+        <button class="ok-btn" id="overrideAllowBtn" type="button">אשר חבילה ידנית (PASS)</button>
+        <button class="err-btn" id="overrideBlockBtn" type="button">חסום חבילה ידנית (DROP)</button>
+        <button id="backSetupBtn" type="button">חזור לחוקי חומת האש</button>
+        <button class="primary hidden" id="nextLevelBtn" type="button">המשך לחברה הבאה ←</button>
       </div>
 
       <div class="status-box" id="statusBox">
-        החבילות נעות לאט מהאינטרנט (ימין) אל חומת האש והשרת (שמאל). חומת האש פועלת לפי החוקים שהגדרת — ותוכל גם לעקוף ידנית אם תרצה.
+        ממתין לתחילת התעבורה...
       </div>
     </section>
   </main>
 
   <script>
+    const LEVELS = {
+      1: {
+        name: "שלב 1 — קפה פדואל (קצב רגוע)",
+        shortName: "קפה פדואל",
+        ip: "10.0.1.10",
+        desc: "בית קפה עם מערכת הזמנות אונליין. אשר גלישה מאובטחת (HTTPS 443) ושאילתות DNS (53), וחסום Telnet (23) ו-FTP (21).",
+        goal: 60,
+        baseSpeed: 1.4,
+        stepMs: 20,
+        rules: [
+          { port: "443", title: "גלישה מאובטחת — HTTPS :443", desc: "הזמנות לקוחות מוצפנות", defaultVal: "DENY", allow: true },
+          { port: "53", title: "תרגום שמות — DNS :53", desc: "נדרש לפעולה תקינה של הרשת", defaultVal: "DENY", allow: true },
+          { port: "23", title: "ניהול מרוחק ישן — Telnet :23", desc: "פרוטוקול לא מוצפן — סיכון פריצה", defaultVal: "ALLOW", allow: false },
+          { port: "21", title: "העברת קבצים — FTP :21", desc: "העברה ללא הצפנה", defaultVal: "ALLOW", allow: false }
+        ],
+        traffic: [
+          { port: "443", label: "HTTPS :443", note: "הזמנת לקוח מוצפנת" },
+          { port: "23", label: "Telnet :23", note: "ניסיון התחברות Telnet לא מוצפן" },
+          { port: "53", label: "DNS :53", note: "שאילתת DNS חיצונית" },
+          { port: "21", label: "FTP :21", note: "בקשת העברת קבצים ב-FTP" },
+          { port: "443", label: "HTTPS :443", note: "תשלום מאובטח באתר" },
+          { port: "23", label: "Telnet :23", note: "סריקת פורט 23" }
+        ]
+      },
+      2: {
+        name: "שלב 2 — סטודיו אי שם (קצב בינוני+)",
+        shortName: "סטודיו אי שם",
+        ip: "10.0.2.20",
+        desc: "סטודיו יצירה ומדיה. אשר HTTPS (443) ו-SSH (22) לצוות הטכני, וחסום Telnet (23), RDP (3389) ושיתוף SMB (445).",
+        goal: 120,
+        baseSpeed: 2.05,
+        stepMs: 20,
+        rules: [
+          { port: "443", title: "פורטל הסטודיו — HTTPS :443", desc: "גישה מאובטחת לשירותי הרשת", defaultVal: "DENY", allow: true },
+          { port: "22", title: "ניהול שרת — SSH :22", desc: "חיבור ניהול מוצפן למנהל המערכת", defaultVal: "DENY", allow: true },
+          { port: "3389", title: "שולחן עבודה מרוחק — RDP :3389", desc: "יעד מרכזי למתקפות כופרה", defaultVal: "ALLOW", allow: false },
+          { port: "445", title: "שיתוף קבצים — SMB :445", desc: "חשוף לתקיפות רשת חיצוניות", defaultVal: "ALLOW", allow: false },
+          { port: "23", title: "ניהול לא מוצפן — Telnet :23", desc: "פרוטוקול פרוץ", defaultVal: "ALLOW", allow: false }
+        ],
+        traffic: [
+          { port: "22", label: "SSH :22", note: "עדכון שרת מוצפן" },
+          { port: "3389", label: "RDP :3389", note: "ניסיון גישה ל-RDP מהאינטרנט" },
+          { port: "443", label: "HTTPS :443", note: "תעבורת אתר מאובטחת" },
+          { port: "445", label: "SMB :445", note: "סריקת שיתוף קבצים 445" },
+          { port: "22", label: "SSH :22", note: "בדיקת מערכת מרחוק" },
+          { port: "23", label: "Telnet :23", note: "ניסיון התחברות Telnet" },
+          { port: "3389", label: "RDP :3389", note: "מתקפת כוח גס על RDP" }
+        ]
+      },
+      3: {
+        name: "שלב 3 — שרתי יעדים בענן (קצב מהיר)",
+        shortName: "שרתי יעדים",
+        ip: "10.0.3.50",
+        desc: "שרת ליבה מאובטח בקצב מהיר. אשר רק HTTPS (443) ו-SSH (22), וחסום HTTP לא מוצפן (80), Telnet (23), FTP (21) ו-RDP (3389).",
+        goal: 180,
+        baseSpeed: 2.8,
+        stepMs: 20,
+        rules: [
+          { port: "443", title: "גלישה מוצפנת — HTTPS :443", desc: "תעבורת לקוחות מאובטחת בלבד", defaultVal: "DENY", allow: true },
+          { port: "22", title: "ניהול מאובטח — SSH :22", desc: "גישת ניהול מוצפנת", defaultVal: "DENY", allow: true },
+          { port: "80", title: "גלישה לא מוצפנת — HTTP :80", desc: "ללא הצפנה — יש לחסום כניסה ישירה", defaultVal: "ALLOW", allow: false },
+          { port: "23", title: "Telnet :23", desc: "לא מוצפן", defaultVal: "ALLOW", allow: false },
+          { port: "21", title: "FTP :21", desc: "לא מוצפן", defaultVal: "ALLOW", allow: false },
+          { port: "3389", title: "RDP :3389", desc: "סיכון גבוה", defaultVal: "ALLOW", allow: false }
+        ],
+        traffic: [
+          { port: "443", label: "HTTPS :443", note: "בקשה מוצפנת לשרת הליבה" },
+          { port: "80", label: "HTTP :80", note: "בקשת HTTP לא מוצפנת" },
+          { port: "3389", label: "RDP :3389", note: "ניסיון כניסה ל-RDP" },
+          { port: "22", label: "SSH :22", note: "התחברות מנהל מוצפנת" },
+          { port: "21", label: "FTP :21", note: "ניסיון חיבור FTP" },
+          { port: "443", label: "HTTPS :443", note: "תעבורת API מאובטחת" },
+          { port: "23", label: "Telnet :23", note: "בדיקת פורט 23" },
+          { port: "80", label: "HTTP :80", note: "חיבור HTTP פתוח" }
+        ]
+      }
+    };
+
     const themeBtn = document.getElementById("themeBtn");
     const setupCard = document.getElementById("setupCard");
     const simCard = document.getElementById("simCard");
-    const startSimBtn = document.getElementById("startSimBtn");
+    const rulesContainer = document.getElementById("rulesContainer");
+    const companyTitle = document.getElementById("companyTitle");
+    const policyTag = document.getElementById("policyTag");
+    const companyDesc = document.getElementById("companyDesc");
+    const goalHint = document.getElementById("goalHint");
+    const startWaveBtn = document.getElementById("startWaveBtn");
     const backSetupBtn = document.getElementById("backSetupBtn");
+    const nextLevelBtn = document.getElementById("nextLevelBtn");
     const overrideAllowBtn = document.getElementById("overrideAllowBtn");
     const overrideBlockBtn = document.getElementById("overrideBlockBtn");
 
+    const simCompanyTitle = document.getElementById("simCompanyTitle");
+    const serverIpTxt = document.getElementById("serverIpTxt");
+    const scoreTxt = document.getElementById("scoreTxt");
+    const targetTxt = document.getElementById("targetTxt");
+    const speedTxt = document.getElementById("speedTxt");
+    const hpTxt = document.getElementById("hpTxt");
+    const hpFill = document.getElementById("hpFill");
     const lane = document.getElementById("lane");
     const pktBox = document.getElementById("pktBox");
+    const burstBadge = document.getElementById("burstBadge");
     const statusBox = document.getElementById("statusBox");
-    const scoreTxt = document.getElementById("scoreTxt");
-    const roundTxt = document.getElementById("roundTxt");
-    const hpTxt = document.getElementById("hpTxt");
 
     themeBtn.addEventListener("click", () => {
       const html = document.documentElement;
       html.setAttribute("data-theme", html.getAttribute("data-theme") === "dark" ? "light" : "dark");
     });
 
-    const SCENARIOS = [
-      { port: "443", name: "HTTPS :443", safe: true, note: "גלישה מוצפנת לשרת האתר" },
-      { port: "23", name: "Telnet :23", safe: false, note: "חיבור ניהול לא מוצפן" },
-      { port: "22", name: "SSH :22", safe: true, note: "גישת ניהול מוצפנת לשרת" },
-      { port: "21", name: "FTP :21", safe: false, note: "העברת קבצים ללא הצפנה" },
-      { port: "3389", name: "RDP :3389", safe: false, note: "ניסיון חיבור שולחן עבודה מרוחק" },
-      { port: "443", name: "HTTPS :443", safe: true, note: "בקשת לקוח מאובטחת" },
-      { port: "23", name: "Telnet :23", safe: false, note: "סריקת שירות Telnet חיצוני" },
-      { port: "22", name: "SSH :22", safe: true, note: "בדיקת תחזוקה מוצפנת" }
-    ];
-
-    let rules = {};
-    let idx = 0;
+    let currentLevel = 1;
+    let completedLevels = { 1: false, 2: false, 3: false };
     let score = 0;
     let hp = 100;
+    let pktIndex = 0;
     let pktX = 0;
     let timer = null;
     let active = false;
+    let activeRules = {};
 
-    function readRules() {
-      rules = {
-        "443": document.getElementById("rule443").value,
-        "22": document.getElementById("rule22").value,
-        "23": document.getElementById("rule23").value,
-        "21": document.getElementById("rule21").value,
-        "3389": document.getElementById("rule3389").value
-      };
+    function updateHpVisual() {
+      hpTxt.textContent = `${hp}%`;
+      hpFill.style.width = `${hp}%`;
+      if (hp > 50) {
+        hpFill.style.background = "linear-gradient(90deg, #059669, #34d399)";
+      } else if (hp > 25) {
+        hpFill.style.background = "linear-gradient(90deg, #d97706, #fbbf24)";
+      } else {
+        hpFill.style.background = "linear-gradient(90deg, #be123c, #f43f5e)";
+      }
     }
 
-    function finishRound() {
+    function triggerVisualHit(isOk, labelText) {
+      lane.classList.remove("hit-ok", "hit-err");
+      burstBadge.classList.remove("show-ok", "show-err");
+      void lane.offsetWidth;
+
+      lane.classList.add(isOk ? "hit-ok" : "hit-err");
+      burstBadge.textContent = labelText;
+      burstBadge.classList.add(isOk ? "show-ok" : "show-err");
+
+      setTimeout(() => {
+        lane.classList.remove("hit-ok", "hit-err");
+      }, 380);
+    }
+
+    function renderLevelSetup(lvlNum) {
+      currentLevel = lvlNum;
       active = false;
       clearInterval(timer);
       pktBox.classList.add("hidden");
-      statusBox.innerHTML =
-        `<strong>המבחן הסתיים!</strong> ניקוד: <span class="ok">${score}</span> | תקינות שרת: <span class="${hp > 40 ? "ok" : "err"}">${hp}%</span>. ` +
-        `לחץ על <b>"חזור לשנות חוקים"</b> כדי לנסות הגדרות אחרות.`;
+      nextLevelBtn.classList.add("hidden");
+      simCard.classList.add("hidden");
+      setupCard.classList.remove("hidden");
+
+      [1, 2, 3].forEach((n) => {
+        const tab = document.getElementById(`tab${n}`);
+        tab.classList.toggle("active", n === lvlNum);
+        tab.classList.toggle("completed", completedLevels[n]);
+      });
+
+      const cfg = LEVELS[lvlNum];
+      companyTitle.textContent = cfg.name;
+      policyTag.textContent = `FIREWALL POLICY // LEVEL ${lvlNum}`;
+      companyDesc.textContent = cfg.desc;
+      goalHint.textContent = `צבור ${cfg.goal} נקודות כדי לאבטח את החברה ולעבור לשלב הבא.`;
+      targetTxt.textContent = cfg.goal;
+      serverIpTxt.textContent = cfg.ip;
+
+      rulesContainer.innerHTML = "";
+      cfg.rules.forEach((r) => {
+        const row = document.createElement("div");
+        row.className = "rule-item";
+        row.innerHTML = `
+          <div>
+            <div class="rule-title">${r.title}</div>
+            <div class="rule-desc">${r.desc}</div>
+          </div>
+          <select id="rule_${r.port}">
+            <option value="ALLOW" ${r.defaultVal === "ALLOW" ? "selected" : ""}>ALLOW (אפשר)</option>
+            <option value="DENY" ${r.defaultVal === "DENY" ? "selected" : ""}>DENY (חסום)</option>
+          </select>
+        `;
+        rulesContainer.appendChild(row);
+      });
     }
 
-    function resolvePacket(allowed) {
+    function collectRules() {
+      const cfg = LEVELS[currentLevel];
+      const map = {};
+      cfg.rules.forEach((r) => {
+        const el = document.getElementById(`rule_${r.port}`);
+        map[r.port] = {
+          action: el ? el.value : "DENY",
+          shouldAllow: r.allow
+        };
+      });
+      return map;
+    }
+
+    function endWave(passedGoal) {
+      active = false;
+      clearInterval(timer);
+      pktBox.classList.add("hidden");
+      const cfg = LEVELS[currentLevel];
+
+      if (passedGoal) {
+        completedLevels[currentLevel] = true;
+        document.getElementById(`tab${currentLevel}`).classList.add("completed");
+      }
+
+      if (passedGoal && currentLevel < 3) {
+        nextLevelBtn.classList.remove("hidden");
+        statusBox.innerHTML = `<span class="ok">✔ המערכת מאובטחת!</span> הגעת ל-${score} נקודות ב-<strong>${cfg.shortName}</strong>. לחץ על <b>"המשך לחברה הבאה"</b>!`;
+      } else if (passedGoal && currentLevel === 3) {
+        statusBox.innerHTML = `<span class="ok">🏆 ניצחון סייבר מלא!</span> אבטחת בהצלחה את כל 3 החברות.`;
+      } else {
+        statusBox.innerHTML = `<span class="warn">הגל הסתיים.</span> צברת ${score} מתוך ${cfg.goal} נקודות (תקינות שרת: ${hp}%). חזור לחוקי חומת האש לתיקון.`;
+      }
+    }
+
+    function handlePacketResult(allowed) {
       if (!active) return;
       active = false;
       clearInterval(timer);
       pktBox.classList.add("hidden");
 
-      const item = SCENARIOS[idx];
-      const correct = allowed === item.safe;
+      const cfg = LEVELS[currentLevel];
+      const pkt = cfg.traffic[pktIndex % cfg.traffic.length];
+      const ruleObj = activeRules[pkt.port];
+      const isRight = ruleObj ? allowed === ruleObj.shouldAllow : !allowed;
 
-      if (correct) {
-        score += 15;
+      if (isRight) {
+        score += 30;
+        triggerVisualHit(true, allowed ? "PASS +30" : "DROP +30");
         statusBox.innerHTML = allowed
-          ? `<span class="ok">✔ עבר לשרת:</span> ${item.name} (${item.note}) — תקין ובטוח.`
-          : `<span class="ok">✔ נחסם בחומת האש:</span> ${item.name} (${item.note}) — מנע סיכון מהשרת.`;
+          ? `<span class="ok">✔ עבר לשרת (+30):</span> ${pkt.label} (${pkt.note}) — מאושר כנדרש.`
+          : `<span class="ok">✔ יורט בשער (+30):</span> ${pkt.label} (${pkt.note}) — נחסם בחומת האש.`;
       } else {
         hp = Math.max(0, hp - 25);
-        score = Math.max(0, score - 5);
+        triggerVisualHit(false, allowed ? "BREACH!" : "BLOCKED!");
         statusBox.innerHTML = allowed
-          ? `<span class="err">✘ חבילה מסוכנת נכנסה לשרת!</span> ${item.name} (${item.note}) היה צריך להיחסם (DENY).`
-          : `<span class="err">✘ חסימה שגויה!</span> ${item.name} (${item.note}) הוא שירות מותר (ALLOW).`;
+          ? `<span class="err">✘ חדירה לשרת!</span> ${pkt.label} (${pkt.note}) היה צריך להיחסם (DENY).`
+          : `<span class="err">✘ חסימה שגויה!</span> ${pkt.label} (${pkt.note}) אמור לעבור ב-${cfg.shortName}.`;
       }
 
       scoreTxt.textContent = score;
-      hpTxt.textContent = `${hp}%`;
+      updateHpVisual();
 
-      idx += 1;
-      if (idx >= SCENARIOS.length || hp <= 0) {
-        setTimeout(finishRound, 600);
-      } else {
-        setTimeout(launchPacket, 950);
+      if (score >= cfg.goal) {
+        setTimeout(() => endWave(true), 550);
+        return;
       }
+
+      if (hp <= 0) {
+        setTimeout(() => endWave(false), 550);
+        return;
+      }
+
+      pktIndex += 1;
+      setTimeout(spawnNextPacket, 750);
     }
 
-    function launchPacket() {
-      const item = SCENARIOS[idx];
+    function spawnNextPacket() {
+      const cfg = LEVELS[currentLevel];
+      const pkt = cfg.traffic[pktIndex % cfg.traffic.length];
+      const currentSpeed = cfg.baseSpeed + Math.min(score / 120, 1.5);
+
       active = true;
-      roundTxt.textContent = `${idx + 1} / ${SCENARIOS.length}`;
-      pktBox.textContent = `${item.name}`;
+      speedTxt.textContent = `x${(currentSpeed / 1.4).toFixed(1)}`;
+      pktBox.textContent = pkt.label;
       pktBox.classList.remove("hidden");
 
-      // Move right-to-left (from Internet on right toward Firewall on left)
-      pktX = lane.clientWidth - 250;
+      pktX = lane.clientWidth - 260;
       pktBox.style.left = `${pktX}px`;
-      statusBox.innerHTML = `מגיעה חבילה מהאינטרנט: <strong>${item.name}</strong> — ${item.note}...`;
+      statusBox.innerHTML = `תעבורה נכנסת: <strong>${pkt.label}</strong> — ${pkt.note}`;
 
       clearInterval(timer);
       timer = setInterval(() => {
         if (!active) return;
-        pktX -= 1.4; // Slow, easy-to-read pace
+        pktX -= currentSpeed;
         pktBox.style.left = `${pktX}px`;
 
-        if (pktX <= 152) {
-          const ruleAction = rules[item.port];
-          resolvePacket(ruleAction === "ALLOW");
+        if (pktX <= 172) {
+          const ruleAction = activeRules[pkt.port] ? activeRules[pkt.port].action : "DENY";
+          handlePacketResult(ruleAction === "ALLOW");
         }
-      }, 20);
+      }, cfg.stepMs);
     }
 
-    startSimBtn.addEventListener("click", () => {
-      readRules();
-      idx = 0;
+    startWaveBtn.addEventListener("click", () => {
+      activeRules = collectRules();
       score = 0;
       hp = 100;
+      pktIndex = 0;
       scoreTxt.textContent = "0";
-      hpTxt.textContent = "100%";
+      updateHpVisual();
+      nextLevelBtn.classList.add("hidden");
+      simCompanyTitle.textContent = `תעבורה נכנסת — ${LEVELS[currentLevel].name}`;
       setupCard.classList.add("hidden");
       simCard.classList.remove("hidden");
-      launchPacket();
+      spawnNextPacket();
     });
 
     backSetupBtn.addEventListener("click", () => {
@@ -498,8 +933,18 @@
       setupCard.classList.remove("hidden");
     });
 
-    overrideAllowBtn.addEventListener("click", () => resolvePacket(true));
-    overrideBlockBtn.addEventListener("click", () => resolvePacket(false));
+    nextLevelBtn.addEventListener("click", () => {
+      if (currentLevel < 3) renderLevelSetup(currentLevel + 1);
+    });
+
+    [1, 2, 3].forEach((n) => {
+      document.getElementById(`tab${n}`).addEventListener("click", () => renderLevelSetup(n));
+    });
+
+    overrideAllowBtn.addEventListener("click", () => handlePacketResult(true));
+    overrideBlockBtn.addEventListener("click", () => handlePacketResult(false));
+
+    renderLevelSetup(1);
   </script>
 </body>
 </html>
